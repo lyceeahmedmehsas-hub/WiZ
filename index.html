@@ -1,0 +1,3383 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>نظام التسيير المدرسي — ثانوية محساس احمد</title>
+
+    <!-- Premium Arabic Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Readex+Pro:wght@300;400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js">
+    </script>
+    <style>
+        :root {
+            --font-ui: 'Alexandria', 'Noto Sans Arabic', sans-serif;
+            --font-table: 'IBM Plex Sans Arabic', 'Readex Pro', sans-serif;
+            --font-print: 'Amiri', 'Traditional Arabic', serif;
+            --font-mono: 'IBM Plex Sans Arabic', 'Courier New', monospace;
+            --r: 8px;
+            --rl: 14px;
+            --rxl: 20px;
+            --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --ease: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* ===== DARK THEME (default) ===== */
+        :root, [data-theme="dark"] {
+            --bg: #060b14;
+            --surf: #0b1322;
+            --surf2: #0f1a2c;
+            --surf3: #132036;
+            --glass: rgba(255, 255, 255, 0.025);
+            --glass2: rgba(255, 255, 255, 0.05);
+            --glass3: rgba(255, 255, 255, 0.08);
+            --border: rgba(28, 48, 76, 0.7);
+            --border2: rgba(38, 64, 100, 0.8);
+            --borderA: rgba(0, 180, 240, 0.2);
+            --text: #e2ecf6;
+            --text2: #7e9ab8;
+            --text3: #3e5878;
+            --accent: #00b8f0;
+            --accent2: #0068d8;
+            --aGlow: rgba(0, 184, 240, 0.2);
+            --aDim: rgba(0, 184, 240, 0.06);
+            --green: #00e898;
+            --gDim: rgba(0, 232, 152, 0.07);
+            --gGlow: rgba(0, 232, 152, 0.25);
+            --red: #ff3d58;
+            --rDim: rgba(255, 61, 88, 0.07);
+            --rGlow: rgba(255, 61, 88, 0.25);
+            --amber: #ffb000;
+            --aDimA: rgba(255, 176, 0, 0.07);
+            --aGlowA: rgba(255, 176, 0, 0.22);
+            --violet: #7c5cfc;
+            --vDim: rgba(124, 92, 252, 0.07);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.6);
+            --hdr-bg: rgba(4, 9, 18, 0.97);
+            --listtools-bg: rgba(4, 9, 18, 0.93);
+            --feed-bg: rgba(4, 9, 18, 0.95);
+            --scan-stats-bg: rgba(4, 9, 18, 0.97);
+            --sstat-bg: rgba(4, 9, 18, 0.94);
+            --th-bg: rgba(6, 12, 22, 0.98);
+            --pin-bg: #000;
+        }
+
+        /* ===== SUNLIGHT THEME ===== */
+        [data-theme="sunlight"] {
+            --bg: #F0F4F8;
+            --surf: #FFFFFF;
+            --surf2: #F8FAFC;
+            --surf3: #EEF2F7;
+            --glass: rgba(255, 255, 255, 0.75);
+            --glass2: rgba(255, 255, 255, 0.9);
+            --glass3: rgba(255, 255, 255, 0.95);
+            --border: rgba(203, 213, 225, 0.9);
+            --border2: rgba(148, 163, 184, 0.7);
+            --borderA: rgba(59, 130, 246, 0.35);
+            --text: #111827;
+            --text2: #374151;
+            --text3: #6B7280;
+            --accent: #2563EB;
+            --accent2: #1D4ED8;
+            --aGlow: rgba(59, 130, 246, 0.25);
+            --aDim: rgba(59, 130, 246, 0.08);
+            --green: #059669;
+            --gDim: rgba(5, 150, 105, 0.08);
+            --gGlow: rgba(5, 150, 105, 0.3);
+            --red: #DC2626;
+            --rDim: rgba(220, 38, 38, 0.08);
+            --rGlow: rgba(220, 38, 38, 0.25);
+            --amber: #D97706;
+            --aDimA: rgba(217, 119, 6, 0.08);
+            --aGlowA: rgba(217, 119, 6, 0.22);
+            --violet: #7C3AED;
+            --vDim: rgba(124, 58, 237, 0.08);
+            --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.1), 0 1px 4px rgba(0,0,0,0.06);
+            --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0,0,0,0.08);
+            --hdr-bg: rgba(255, 255, 255, 0.96);
+            --listtools-bg: rgba(248, 250, 252, 0.97);
+            --feed-bg: rgba(248, 250, 252, 0.98);
+            --scan-stats-bg: rgba(248, 250, 252, 0.97);
+            --sstat-bg: rgba(255, 255, 255, 0.95);
+            --th-bg: rgba(248, 250, 252, 0.99);
+            --pin-bg: #1E293B;
+        }
+
+        /* ===== SUNLIGHT-SPECIFIC OVERRIDES ===== */
+        [data-theme="sunlight"] .bgc::before {
+            background:
+                radial-gradient(ellipse 70% 55% at 15% 15%, rgba(59, 130, 246, 0.07), transparent 65%),
+                radial-gradient(ellipse 55% 45% at 85% 85%, rgba(6, 182, 212, 0.05), transparent 65%),
+                radial-gradient(ellipse 40% 50% at 50% 5%, rgba(124, 58, 237, 0.04), transparent 70%);
+        }
+        [data-theme="sunlight"] .bgc::after {
+            background-image:
+                linear-gradient(rgba(59, 130, 246, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59, 130, 246, 0.04) 1px, transparent 1px),
+                radial-gradient(circle, rgba(59, 130, 246, 0.06) 1px, transparent 1px);
+            background-size: 64px 64px, 64px 64px, 16px 16px;
+        }
+        [data-theme="sunlight"] .hdr {
+            background: var(--hdr-bg);
+            border-bottom: 1px solid rgba(203, 213, 225, 0.8);
+            box-shadow: 0 1px 0 rgba(59, 130, 246, 0.08), 0 4px 16px rgba(0, 0, 0, 0.06);
+        }
+        [data-theme="sunlight"] .hdr::before {
+            background: linear-gradient(90deg, transparent 0%, rgba(59,130,246,0.5) 15%, rgba(5,150,105,0.3) 45%, rgba(124,58,237,0.3) 55%, rgba(59,130,246,0.5) 85%, transparent 100%);
+        }
+        [data-theme="sunlight"] .hname { color: #1E293B; }
+        [data-theme="sunlight"] .htabs {
+            background: rgba(241, 245, 249, 0.9);
+            border: 1px solid rgba(203, 213, 225, 0.8);
+        }
+        [data-theme="sunlight"] .tab-btn { color: #6B7280; }
+        [data-theme="sunlight"] .tab-btn:hover {
+            color: #111827;
+            background: rgba(255, 255, 255, 0.8);
+        }
+        [data-theme="sunlight"] .tab-btn.active {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.15), rgba(59, 130, 246, 0.08));
+            color: #1D4ED8;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12), inset 0 1px 0 rgba(255,255,255,0.6);
+        }
+        [data-theme="sunlight"] .tab-btn.has-alert::after { border-color: rgba(248,250,252,0.96); }
+        [data-theme="sunlight"] .hclock {
+            background: rgba(241, 245, 249, 0.9);
+            border-color: rgba(203, 213, 225, 0.7);
+            color: #374151;
+        }
+        [data-theme="sunlight"] .hibtn {
+            border-color: rgba(203, 213, 225, 0.7);
+            background: rgba(241, 245, 249, 0.8);
+            color: #374151;
+        }
+        [data-theme="sunlight"] .hibtn:hover {
+            border-color: rgba(59, 130, 246, 0.4);
+            background: rgba(239, 246, 255, 0.9);
+        }
+        [data-theme="sunlight"] .kbadge {
+            background: rgba(5, 150, 105, 0.08);
+            border-color: rgba(5, 150, 105, 0.25);
+        }
+        [data-theme="sunlight"] .sfeed {
+            background: var(--feed-bg);
+            border-right-color: rgba(203, 213, 225, 0.6);
+        }
+        [data-theme="sunlight"] .fhdr { border-bottom-color: rgba(203, 213, 225, 0.6); }
+        [data-theme="sunlight"] .fprog { border-top-color: rgba(203, 213, 225, 0.5); }
+        [data-theme="sunlight"] .scan-stats {
+            background: var(--scan-stats-bg);
+            border-top-color: rgba(203, 213, 225, 0.5);
+        }
+        [data-theme="sunlight"] .sstat { background: var(--sstat-bg); }
+        [data-theme="sunlight"] .sstat+.sstat::before {
+            background: linear-gradient(180deg, transparent, rgba(203,213,225,0.4), transparent);
+        }
+        [data-theme="sunlight"] .scan-stats::before {
+            background: linear-gradient(90deg, transparent, rgba(59,130,246,0.2) 50%, transparent);
+        }
+        [data-theme="sunlight"] .sa-status {
+            background: linear-gradient(90deg, #2563EB, #059669, #2563EB);
+            background-size: 200% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        [data-theme="sunlight"] .sa-warn { color: rgba(220, 38, 38, 0.5); }
+        [data-theme="sunlight"] .listtools { background: var(--listtools-bg); border-bottom-color: rgba(203,213,225,0.6); }
+        [data-theme="sunlight"] th { background: var(--th-bg); border-bottom-color: rgba(203,213,225,0.7); color: #6B7280; }
+        [data-theme="sunlight"] td { border-bottom-color: rgba(203,213,225,0.3); color: #374151; }
+        [data-theme="sunlight"] tr:hover td { background: rgba(239,246,255,0.6); color: #111827; }
+        [data-theme="sunlight"] tr:nth-child(even) td { background: rgba(248,250,252,0.5); }
+        [data-theme="sunlight"] .fsel {
+            background: rgba(255,255,255,0.9);
+            border-color: rgba(203,213,225,0.8);
+            color: #374151;
+        }
+        [data-theme="sunlight"] .fsel:focus { border-color: #3B82F6; box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+        [data-theme="sunlight"] .ssinp {
+            background: rgba(255,255,255,0.9);
+            border-color: rgba(203,213,225,0.8);
+            color: #374151;
+        }
+        [data-theme="sunlight"] .ssinp:focus { border-color: #3B82F6; box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+        [data-theme="sunlight"] .ssinp::placeholder { color: #9CA3AF; }
+        [data-theme="sunlight"] .btn {
+            background: rgba(255,255,255,0.85);
+            border-color: rgba(203,213,225,0.8);
+            color: #374151;
+        }
+        [data-theme="sunlight"] .btn:hover { background: rgba(255,255,255,0.98); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        [data-theme="sunlight"] .bpri {
+            background: linear-gradient(135deg, rgba(37,99,235,0.12), rgba(59,130,246,0.07));
+            border-color: rgba(59,130,246,0.35);
+            color: #2563EB;
+        }
+        [data-theme="sunlight"] .bpri:hover { color: #1D4ED8; box-shadow: 0 4px 14px rgba(37,99,235,0.2); }
+        [data-theme="sunlight"] .bok { background: rgba(5,150,105,0.07); border-color: rgba(5,150,105,0.25); color: #059669; }
+        [data-theme="sunlight"] .bok:hover { background: rgba(5,150,105,0.12); }
+        [data-theme="sunlight"] .bdanger { background: rgba(220,38,38,0.06); border-color: rgba(220,38,38,0.22); color: #DC2626; }
+        [data-theme="sunlight"] .bviolet { background: rgba(124,58,237,0.07); border-color: rgba(124,58,237,0.22); color: #7C3AED; }
+        [data-theme="sunlight"] .sc { background: rgba(255,255,255,0.9); border-color: rgba(203,213,225,0.7); }
+        [data-theme="sunlight"] .sc:hover { border-color: rgba(148,163,184,0.6); box-shadow: var(--shadow-md); }
+        [data-theme="sunlight"] .dcard { background: rgba(255,255,255,0.9); border-color: rgba(203,213,225,0.7); }
+        [data-theme="sunlight"] .print-card { background: rgba(255,255,255,0.9); border-color: rgba(203,213,225,0.7); }
+        [data-theme="sunlight"] .print-card:hover { border-color: rgba(148,163,184,0.6); box-shadow: var(--shadow-md); }
+        [data-theme="sunlight"] .uzzone {
+            background: rgba(255,255,255,0.85);
+            border-color: rgba(148,163,184,0.5);
+        }
+        [data-theme="sunlight"] .uzzone:hover, [data-theme="sunlight"] .uzzone.dov {
+            border-color: #3B82F6;
+            background: rgba(239,246,255,0.7);
+        }
+        [data-theme="sunlight"] .overlay { background: rgba(15,23,42,0.7); }
+        [data-theme="sunlight"] .adm-d {
+            background: #FFFFFF;
+            border-color: rgba(203,213,225,0.8);
+            box-shadow: var(--shadow-lg);
+        }
+        [data-theme="sunlight"] .finp {
+            background: rgba(248,250,252,0.95);
+            border-color: rgba(203,213,225,0.8);
+            color: #111827;
+        }
+        [data-theme="sunlight"] .finp:focus { border-color: #3B82F6; box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+        [data-theme="sunlight"] .finp::placeholder { color: #9CA3AF; }
+        [data-theme="sunlight"] .divider { background: rgba(203,213,225,0.6); }
+        [data-theme="sunlight"] .tok { background: rgba(5,150,105,0.1); border-color: rgba(5,150,105,0.25); }
+        [data-theme="sunlight"] .terr { background: rgba(220,38,38,0.1); border-color: rgba(220,38,38,0.25); }
+        [data-theme="sunlight"] .tinfo { background: rgba(255,255,255,0.95); border-color: rgba(203,213,225,0.7); color: #374151; }
+        [data-theme="sunlight"] .twarn { background: rgba(217,119,6,0.1); border-color: rgba(217,119,6,0.25); }
+        [data-theme="sunlight"] .tban { background: rgba(124,58,237,0.1); border-color: rgba(124,58,237,0.25); }
+        [data-theme="sunlight"] .cbadge { background: rgba(59,130,246,0.08); border-color: rgba(59,130,246,0.2); color: #2563EB; }
+        [data-theme="sunlight"] .fi { background: rgba(255,255,255,0.7); }
+        [data-theme="sunlight"] .fi:hover { background: rgba(255,255,255,0.95); }
+        [data-theme="sunlight"] .ptrack { background: rgba(203,213,225,0.4); }
+        [data-theme="sunlight"] .pfill { background: linear-gradient(90deg, var(--green), var(--accent)); }
+        [data-theme="sunlight"] .togbtn {
+            border-color: rgba(203,213,225,0.7);
+            background: rgba(255,255,255,0.8);
+            color: #374151;
+        }
+        [data-theme="sunlight"] .unban-btn { background: rgba(124,58,237,0.07); border-color: rgba(124,58,237,0.22); }
+        [data-theme="sunlight"] .rcard.ok { background: linear-gradient(135deg, rgba(5,150,105,0.08), rgba(5,150,105,0.02)); border-color: rgba(5,150,105,0.3); }
+        [data-theme="sunlight"] .rcard.dup { background: linear-gradient(135deg, rgba(217,119,6,0.08), rgba(217,119,6,0.02)); border-color: rgba(217,119,6,0.3); }
+        [data-theme="sunlight"] .rcard.err { background: linear-gradient(135deg, rgba(220,38,38,0.08), rgba(220,38,38,0.02)); border-color: rgba(220,38,38,0.3); }
+        [data-theme="sunlight"] .rcard.ban { background: linear-gradient(135deg, rgba(124,58,237,0.09), rgba(124,58,237,0.02)); border-color: rgba(124,58,237,0.3); }
+        [data-theme="sunlight"] #panel-dashboard { background: transparent; }
+        [data-theme="sunlight"] .flist::-webkit-scrollbar-thumb { background: rgba(203,213,225,0.6); }
+        [data-theme="sunlight"] .twrap::-webkit-scrollbar-thumb { background: rgba(203,213,225,0.6); }
+        [data-theme="sunlight"] #panel-dashboard::-webkit-scrollbar-thumb { background: rgba(203,213,225,0.6); }
+        [data-theme="sunlight"] #panel-print::-webkit-scrollbar-thumb { background: rgba(203,213,225,0.6); }
+        [data-theme="sunlight"] .win-card {
+            background: rgba(255,255,255,0.9);
+            border-color: rgba(203,213,225,0.6);
+        }
+        [data-theme="sunlight"] .win-time { color: rgba(255,255,255,0.95); }
+        [data-theme="sunlight"] .win-date { color: rgba(255,255,255,0.6); }
+        [data-theme="sunlight"] .win-user { color: #1E293B; }
+        [data-theme="sunlight"] .win-reason { color: #6B7280; }
+        [data-theme="sunlight"] .wd { border-color: rgba(59,130,246,0.3); }
+        [data-theme="sunlight"] .wd.on { background: #2563EB; border-color: #2563EB; box-shadow: 0 0 12px rgba(37,99,235,0.4); }
+        [data-theme="sunlight"] .wpk {
+            border-color: rgba(203,213,225,0.5);
+            background: rgba(255,255,255,0.7);
+            color: #1E293B;
+        }
+        [data-theme="sunlight"] .wpk:hover { background: rgba(255,255,255,0.95); border-color: rgba(148,163,184,0.5); }
+        [data-theme="sunlight"] .wpk-sub { color: rgba(107,114,128,0.6); }
+        [data-theme="sunlight"] .wpk.wok { background: rgba(37,99,235,0.15); border-color: rgba(59,130,246,0.35); color: #2563EB; }
+        [data-theme="sunlight"] .win-cancel { color: rgba(100,116,139,0.5); }
+        [data-theme="sunlight"] .win-cancel:hover { color: rgba(100,116,139,0.8); }
+        [data-theme="sunlight"] #winPin { background: #1E293B; }
+
+        /* ===== THEME TOGGLE BUTTON ===== */
+        .theme-toggle {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text);
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s var(--ease);
+            flex-shrink: 0;
+        }
+        .theme-toggle:hover {
+            border-color: rgba(0, 184, 240, 0.25);
+            background: rgba(0, 184, 240, 0.06);
+            transform: translateY(-1px) rotate(15deg);
+        }
+        [data-theme="sunlight"] .theme-toggle {
+            border-color: rgba(203,213,225,0.7);
+            background: rgba(241,245,249,0.8);
+            color: #374151;
+        }
+        [data-theme="sunlight"] .theme-toggle:hover {
+            border-color: rgba(59,130,246,0.4);
+            background: rgba(239,246,255,0.9);
+            transform: translateY(-1px) rotate(-15deg);
+        }
+
+        /* ===== MOBILE RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .hdr { height: 48px; padding: 0 10px; }
+            .hbrand { min-width: unset; }
+            .hname { font-size: 0.72rem; }
+            .hsub { display: none; }
+            .htabs {
+                position: static;
+                transform: none;
+                flex: 1;
+                margin: 0 8px;
+                overflow-x: auto;
+                scrollbar-width: none;
+            }
+            .htabs::-webkit-scrollbar { display: none; }
+            .tab-btn { padding: 4px 8px; font-size: 0.6rem; white-space: nowrap; }
+            .hright { min-width: unset; gap: 4px; }
+            .kbadge { display: none; }
+            .hclock { display: none; }
+            .hright .btn.bsm { display: none; }
+            .scan-arena { width: 260px; height: 260px; }
+            .sa-core { width: 100px; height: 100px; }
+            .sfeed { width: 0; overflow: hidden; display: none; }
+            .scan-stats { flex-wrap: wrap; }
+            .sstat { min-width: 33%; flex: 0 0 33%; }
+            .sv { font-size: 1.2rem; }
+            .result-zone { max-width: 100%; padding: 0 10px; }
+            #panel-dashboard { padding: 10px 12px; gap: 8px; }
+            .d4 { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+            .d2 { grid-template-columns: 1fr; gap: 8px; }
+            .scval { font-size: 1.5rem; }
+            .listtools { flex-wrap: wrap; gap: 4px; padding: 6px 8px; }
+            .sw { min-width: 100%; max-width: 100%; }
+            td, th { font-size: 0.62rem; padding: 5px 7px; }
+            #panel-print { padding: 10px 12px; }
+            .print-card { padding: 12px 14px; }
+            .adm-d { width: calc(100vw - 32px) !important; max-width: 400px; padding: 18px 18px; }
+            .win-card { width: calc(100vw - 40px); max-width: 320px; padding: 22px 20px 18px; }
+            .win-time { font-size: 3.5rem; }
+            #panel-import { padding: 16px 12px; }
+            .uzzone { padding: 24px 16px; }
+            .smain { padding: 8px 10px; }
+        }
+        @media (max-width: 480px) {
+            .hdr { padding: 0 8px; }
+            .tab-btn { padding: 3px 6px; font-size: 0.55rem; }
+            .hname { font-size: 0.65rem; }
+            .scan-arena { width: 220px; height: 220px; }
+            .sa-core { width: 85px; height: 85px; }
+            .sa-icon { width: 38px; height: 38px; font-size: 1.8rem; }
+            .d4 { grid-template-columns: repeat(2, 1fr); }
+            .sstat { min-width: 50%; flex: 0 0 50%; }
+            .hibtn { width: 28px; height: 28px; font-size: 0.75rem; }
+            .theme-toggle { width: 28px; height: 28px; font-size: 0.75rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: var(--font-ui);
+            background: var(--bg);
+            color: var(--text);
+            user-select: none;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Background */
+        .bgc {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .bgc::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 70% 55% at 15% 15%, rgba(0, 100, 220, 0.08), transparent 65%),
+                radial-gradient(ellipse 55% 45% at 85% 85%, rgba(0, 184, 240, 0.06), transparent 65%),
+                radial-gradient(ellipse 40% 50% at 50% 5%, rgba(124, 92, 252, 0.05), transparent 70%);
+        }
+        .bgc::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0, 184, 240, 0.018) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 184, 240, 0.018) 1px, transparent 1px),
+                radial-gradient(circle, rgba(0, 184, 240, 0.04) 1px, transparent 1px);
+            background-size: 64px 64px, 64px 64px, 16px 16px;
+            opacity: 1;
+        }
+
+        @keyframes fadIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #app {
+            position: relative;
+            z-index: 1;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ========== HEADER ========== */
+        .hdr {
+            height: 56px;
+            flex-shrink: 0;
+            background: var(--hdr-bg);
+            backdrop-filter: blur(32px);
+            -webkit-backdrop-filter: blur(32px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 1px 0 rgba(0, 184, 240, 0.06), 0 4px 24px rgba(0, 0, 0, 0.5);
+        }
+        .hdr::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent 0%, rgba(0, 184, 240, 0.6) 15%, rgba(0, 232, 152, 0.35) 45%, rgba(124, 92, 252, 0.35) 55%, rgba(0, 184, 240, 0.6) 85%, transparent 100%);
+        }
+        .hbrand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 180px;
+        }
+        .hlogo {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #001a38, #003d80);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 0 1px rgba(0, 184, 240, 0.3), 0 4px 14px rgba(0, 100, 220, 0.35);
+            clip-path: polygon(10% 0%, 90% 0%, 100% 10%, 100% 90%, 90% 100%, 10% 100%, 0% 90%, 0% 10%);
+        }
+        .hlogo svg {
+            width: 22px;
+            height: 22px;
+        }
+        .hname {
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 0.01em;
+            color: #e4f0ff;
+        }
+        .hsub {
+            font-size: 0.54rem;
+            color: var(--text3);
+            letter-spacing: 0.03em;
+        }
+
+        .htabs {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 2px;
+            background: rgba(255, 255, 255, 0.022);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 22px;
+            padding: 3px;
+        }
+        .tab-btn {
+            padding: 5px 12px;
+            border-radius: 18px;
+            border: none;
+            background: transparent;
+            color: rgba(110, 145, 180, 0.8);
+            font-family: var(--font-ui);
+            font-size: 0.66rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s var(--ease);
+            white-space: nowrap;
+            letter-spacing: 0.01em;
+            position: relative;
+        }
+        .tab-btn:hover {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, rgba(0, 100, 220, 0.3), rgba(0, 184, 240, 0.16));
+            color: #b8e8ff;
+            border: 1px solid rgba(0, 184, 240, 0.28);
+            box-shadow: 0 2px 10px rgba(0, 100, 220, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+        .tab-btn.has-alert::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            right: 5px;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--red);
+            border: 1.5px solid rgba(4, 9, 18, 0.96);
+        }
+
+        .hright {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 180px;
+            justify-content: flex-end;
+        }
+        .hclock {
+            padding: 4px 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            font-size: 0.62rem;
+            color: var(--text2);
+            font-family: var(--font-mono);
+            letter-spacing: 0.04em;
+        }
+        .hibtn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text);
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.18s var(--ease);
+        }
+        .hibtn:hover {
+            border-color: rgba(0, 184, 240, 0.25);
+            background: rgba(0, 184, 240, 0.06);
+            transform: translateY(-1px);
+        }
+        .kbadge {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 9px;
+            border-radius: 12px;
+            background: rgba(0, 232, 152, 0.06);
+            border: 1px solid rgba(0, 232, 152, 0.14);
+            font-size: 0.6rem;
+            font-weight: 700;
+            color: var(--green);
+            letter-spacing: 0.03em;
+        }
+        .kdot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 6px var(--green);
+            animation: kblink 1.4s ease-in-out infinite;
+        }
+        @keyframes kblink {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.2;
+            }
+        }
+
+        /* ========== BODY ========== */
+        .body {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            position: relative;
+        }
+        .panel {
+            display: none;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            position: absolute;
+            inset: 0;
+        }
+        .panel.active {
+            display: flex;
+            animation: fadIn 0.25s ease;
+        }
+
+        /* ========== SCANNER PANEL ========== */
+        #panel-scanner {
+            flex-direction: row;
+        }
+        .sleft {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .smain {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 20px;
+            gap: 0;
+            position: relative;
+        }
+
+        /* ===== BARCODE READER SCANNER ===== */
+        .scan-arena {
+            position: relative;
+            width: 340px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+            flex-shrink: 0;
+        }
+
+        /* The card that holds the barcode visual */
+        .scan-card {
+            width: 100%;
+            background: var(--surf);
+            border: 1px solid var(--border2);
+            border-radius: 18px;
+            padding: 28px 28px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Ambient glow behind card */
+        .scan-card::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 18px;
+            background: transparent;
+            border: 1px solid transparent;
+            animation: cardBorderBreath 3s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes cardBorderBreath {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(0,184,240,0), inset 0 0 0 0 rgba(0,184,240,0); }
+            50%       { box-shadow: 0 0 28px 4px rgba(0,184,240,0.08), inset 0 0 0 0 rgba(0,184,240,0); }
+        }
+
+        /* Top label row */
+        .scan-card-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text3);
+            font-family: var(--font-table);
+        }
+        .scan-card-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 8px var(--green);
+            animation: dotBlink 2s ease-in-out infinite;
+        }
+        @keyframes dotBlink {
+            0%, 100% { opacity: 1; }
+            50%       { opacity: 0.25; }
+        }
+
+        /* Barcode graphic area */
+        .scan-barcode-wrap {
+            position: relative;
+            width: 100%;
+            height: 90px;
+            overflow: hidden;
+            border-radius: 6px;
+        }
+        .scan-barcode-svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            opacity: 0.55;
+        }
+
+        /* Red scan laser line — slow one-way, fades in/out, not bouncing */
+        .scan-laser {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 2px;
+            top: 0;
+            background: linear-gradient(90deg, transparent 0%, var(--accent) 20%, #fff 50%, var(--accent) 80%, transparent 100%);
+            box-shadow: 0 0 10px var(--accent), 0 0 24px var(--aGlow);
+            border-radius: 2px;
+            animation: laserTravel 3s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+        @keyframes laserTravel {
+            from { top: 4px; }
+            to   { top: calc(100% - 6px); }
+        }
+
+        /* Corner brackets around barcode */
+        .scan-bracket {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-color: var(--accent);
+            border-style: solid;
+            opacity: 0.7;
+        }
+        .scan-bracket.tl { top: 6px; left: 6px;   border-width: 2px 0 0 2px; border-radius: 3px 0 0 0; }
+        .scan-bracket.tr { top: 6px; right: 6px;  border-width: 2px 2px 0 0; border-radius: 0 3px 0 0; }
+        .scan-bracket.bl { bottom: 6px; left: 6px;  border-width: 0 0 2px 2px; border-radius: 0 0 0 3px; }
+        .scan-bracket.br { bottom: 6px; right: 6px; border-width: 0 2px 2px 0; border-radius: 0 0 3px 0; }
+
+        /* Instruction text under barcode */
+        .scan-hint {
+            font-size: 0.7rem;
+            color: var(--text2);
+            font-family: var(--font-table);
+            text-align: center;
+            letter-spacing: 0.02em;
+        }
+        .scan-hint strong {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* sa-core and sa-icon kept for compatibility but hidden — logic untouched */
+        .sa-core { display: none; }
+        .sa-icon  { display: none; }
+
+        /* Sunlight overrides */
+        [data-theme="sunlight"] .scan-card {
+            background: #ffffff;
+            border-color: rgba(203,213,225,0.8);
+        }
+        [data-theme="sunlight"] .scan-barcode-svg { opacity: 0.35; }
+        [data-theme="sunlight"] .scan-laser {
+            background: linear-gradient(90deg, transparent 0%, #2563EB 20%, #60A5FA 50%, #2563EB 80%, transparent 100%);
+            box-shadow: 0 0 10px rgba(37,99,235,0.6), 0 0 24px rgba(37,99,235,0.2);
+        }
+        [data-theme="sunlight"] .scan-bracket { border-color: #2563EB; }
+        [data-theme="sunlight"] @keyframes cardBorderBreath {
+            50% { box-shadow: 0 0 28px 4px rgba(37,99,235,0.08); }
+        }
+
+        .sa-status {
+            margin-top: 16px;
+            margin-bottom: 2px;
+            font-size: 0.75rem;
+            font-weight: 900;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #00b8f0, #00e898, #00b8f0);
+            background-size: 200% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: statusShimmer 2.5s linear infinite;
+        }
+        @keyframes statusShimmer {
+            0% {
+                background-position: 0% 50%;
+            }
+            100% {
+                background-position: 200% 50%;
+            }
+        }
+        .sa-warn {
+            font-size: 0.48rem;
+            letter-spacing: 0.2em;
+            color: rgba(255, 61, 88, 0.4);
+            text-transform: uppercase;
+            font-weight: 700;
+            animation: warnBlink 1.4s ease-in-out infinite;
+        }
+        @keyframes warnBlink {
+            0%,
+            100% {
+                opacity: 0.3;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .scan-hidden-inp {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+            border: none;
+            background: transparent;
+            color: transparent;
+            caret-color: transparent;
+            outline: none;
+        }
+
+        /* Result zone */
+        .result-zone {
+            width: 100%;
+            max-width: 520px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .rcard {
+            width: 100%;
+            border-radius: var(--rl);
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: relative;
+            overflow: hidden;
+            animation: popIn 0.35s var(--spring);
+        }
+        .rcard.ok {
+            background: linear-gradient(135deg, rgba(0, 232, 152, 0.1), rgba(0, 232, 152, 0.03));
+            border: 1px solid rgba(0, 232, 152, 0.3);
+            box-shadow: 0 8px 28px rgba(0, 232, 152, 0.08);
+        }
+        .rcard.dup {
+            background: linear-gradient(135deg, rgba(255, 176, 0, 0.1), rgba(255, 176, 0, 0.03));
+            border: 1px solid rgba(255, 176, 0, 0.3);
+            box-shadow: 0 8px 28px rgba(255, 176, 0, 0.08);
+        }
+        .rcard.err {
+            background: linear-gradient(135deg, rgba(255, 61, 88, 0.1), rgba(255, 61, 88, 0.03));
+            border: 1px solid rgba(255, 61, 88, 0.3);
+            box-shadow: 0 8px 28px rgba(255, 61, 88, 0.08);
+        }
+        .rcard.ban {
+            background: linear-gradient(135deg, rgba(124, 92, 252, 0.12), rgba(124, 92, 252, 0.04));
+            border: 1px solid rgba(124, 92, 252, 0.3);
+            box-shadow: 0 8px 28px rgba(124, 92, 252, 0.1);
+        }
+        .rav {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: 900;
+        }
+        .rcard.ok .rav {
+            background: rgba(0, 232, 152, 0.1);
+            color: var(--green);
+        }
+        .rcard.dup .rav {
+            background: rgba(255, 176, 0, 0.1);
+            color: var(--amber);
+        }
+        .rcard.err .rav {
+            background: rgba(255, 61, 88, 0.1);
+            color: var(--red);
+        }
+        .rcard.ban .rav {
+            background: rgba(124, 92, 252, 0.1);
+            color: var(--violet);
+        }
+        .rinfo {
+            flex: 1;
+        }
+        .rname {
+            font-size: 0.95rem;
+            font-weight: 800;
+            margin-bottom: 2px;
+        }
+        .rcard.ok .rname {
+            color: var(--green);
+        }
+        .rcard.dup .rname {
+            color: var(--amber);
+        }
+        .rcard.err .rname {
+            color: var(--red);
+        }
+        .rcard.ban .rname {
+            color: var(--violet);
+        }
+        .rdet {
+            font-size: 0.7rem;
+            color: var(--text2);
+        }
+
+        /* Stats */
+        .scan-stats {
+            display: flex;
+            gap: 1px;
+            background: var(--border);
+            border-top: 1px solid rgba(0, 184, 240, 0.06);
+            flex-shrink: 0;
+            background: var(--scan-stats-bg);
+        }
+        .scan-stats::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 184, 240, 0.25) 50%, transparent);
+            pointer-events: none;
+        }
+        .sstat {
+            flex: 1;
+            padding: 10px 10px;
+            background: var(--sstat-bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1px;
+            position: relative;
+        }
+        .sstat+.sstat::before {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 15%;
+            bottom: 15%;
+            width: 1px;
+            background: linear-gradient(180deg, transparent, rgba(0, 184, 240, 0.1), transparent);
+        }
+        .sv {
+            font-size: 1.6rem;
+            font-weight: 800;
+            line-height: 1;
+            transition: all 0.5s var(--ease);
+        }
+        .sl {
+            font-size: 0.58rem;
+            color: var(--text2);
+            font-family: var(--font-table);
+        }
+        .svb {
+            color: var(--accent);
+        }
+        .svg {
+            color: var(--green);
+        }
+        .svr {
+            color: var(--red);
+        }
+        .sva {
+            color: var(--amber);
+        }
+        .svv {
+            color: var(--violet);
+        }
+
+        /* Feed */
+        .sfeed {
+            width: 280px;
+            flex-shrink: 0;
+            background: var(--feed-bg);
+            border-right: 1px solid rgba(0, 184, 240, 0.08);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .fhdr {
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(0, 184, 240, 0.08);
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: var(--font-table);
+        }
+        .flist {
+            flex: 1;
+            overflow-y: auto;
+            padding: 5px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .flist::-webkit-scrollbar {
+            width: 3px;
+        }
+        .flist::-webkit-scrollbar-thumb {
+            background: var(--border2);
+            border-radius: 3px;
+        }
+        .fi {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 8px;
+            border-radius: 6px;
+            background: var(--glass);
+            border: 1px solid transparent;
+            animation: slideUp 0.2s var(--ease);
+            font-family: var(--font-table);
+        }
+        .fi:hover {
+            background: var(--glass2);
+        }
+        .fi.ok {
+            border-color: rgba(0, 232, 152, 0.06);
+        }
+        .fi.dup {
+            border-color: rgba(255, 176, 0, 0.08);
+        }
+        .fi.err {
+            border-color: rgba(255, 61, 88, 0.08);
+        }
+        .fi.ban {
+            border-color: rgba(124, 92, 252, 0.08);
+        }
+        .fiav {
+            width: 26px;
+            height: 26px;
+            border-radius: 5px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.55rem;
+            font-weight: 800;
+        }
+        .fiav.ok {
+            background: rgba(0, 232, 152, 0.08);
+            color: var(--green);
+        }
+        .fiav.dup {
+            background: rgba(255, 176, 0, 0.08);
+            color: var(--amber);
+        }
+        .fiav.err {
+            background: rgba(255, 61, 88, 0.08);
+            color: var(--red);
+        }
+        .fiav.ban {
+            background: var(--vDim);
+            color: var(--violet);
+        }
+        .finame {
+            font-size: 0.68rem;
+            font-weight: 600;
+            flex: 1;
+        }
+        .fitime {
+            font-size: 0.56rem;
+            color: var(--text3);
+            font-family: var(--font-mono);
+        }
+        .fprog {
+            padding: 8px 10px;
+            border-top: 1px solid rgba(0, 184, 240, 0.06);
+            flex-shrink: 0;
+        }
+        .plbl {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.6rem;
+            color: var(--text2);
+            margin-bottom: 4px;
+            font-family: var(--font-table);
+        }
+        .ptrack {
+            height: 3px;
+            border-radius: 6px;
+            background: var(--glass2);
+            overflow: hidden;
+        }
+        .pfill {
+            height: 100%;
+            border-radius: 6px;
+            background: linear-gradient(90deg, var(--green), var(--accent));
+            box-shadow: 0 0 8px var(--gGlow);
+            transition: width 0.9s var(--ease);
+        }
+
+        /* ========== DASHBOARD ========== */
+        #panel-dashboard {
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 16px 20px;
+            gap: 12px;
+        }
+        #panel-dashboard::-webkit-scrollbar {
+            width: 4px;
+        }
+        #panel-dashboard::-webkit-scrollbar-thumb {
+            background: var(--border2);
+            border-radius: 4px;
+        }
+        .d4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        .sc {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: var(--rl);
+            padding: 14px 16px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+        .sc:hover {
+            border-color: var(--border2);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        .scicon {
+            font-size: 1rem;
+            margin-bottom: 6px;
+        }
+        .scval {
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 2px;
+            font-family: var(--font-table);
+        }
+        .sclbl {
+            font-size: 0.64rem;
+            color: var(--text2);
+        }
+        .d2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .dcard {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: var(--rl);
+            padding: 14px;
+        }
+        .dctitle {
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--text3);
+            margin-bottom: 8px;
+            font-family: var(--font-table);
+        }
+
+        /* ========== PROFESSIONAL TABLES ========== */
+        #panel-students,
+        #panel-attendance {
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .listtools {
+            padding: 8px 12px;
+            background: var(--listtools-bg);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+        .twrap {
+            flex: 1;
+            overflow: auto;
+        }
+        .twrap::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        .twrap::-webkit-scrollbar-thumb {
+            background: var(--border2);
+            border-radius: 3px;
+        }
+        .fsel {
+            padding: 5px 9px;
+            background: var(--glass2);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            font-family: var(--font-ui);
+            font-size: 0.68rem;
+            outline: none;
+            cursor: pointer;
+        }
+        .fsel:focus {
+            border-color: var(--accent);
+        }
+        .sw {
+            flex: 1;
+            min-width: 140px;
+            max-width: 260px;
+            position: relative;
+        }
+        .ssi {
+            position: absolute;
+            right: 7px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.7rem;
+            pointer-events: none;
+        }
+        .ssinp {
+            width: 100%;
+            padding: 5px 24px 5px 8px;
+            background: var(--glass2);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            font-family: var(--font-table);
+            font-size: 0.68rem;
+            outline: none;
+        }
+        .ssinp:focus {
+            border-color: var(--accent);
+        }
+        .ssinp::placeholder {
+            color: var(--text3);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: var(--font-table);
+            font-size: 0.7rem;
+        }
+        th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            padding: 7px 10px;
+            background: var(--th-bg);
+            backdrop-filter: blur(10px);
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text3);
+            border-bottom: 1px solid var(--border);
+            text-align: right;
+            white-space: nowrap;
+        }
+        td {
+            padding: 7px 10px;
+            font-size: 0.68rem;
+            border-bottom: 1px solid rgba(28, 48, 76, 0.25);
+            color: var(--text2);
+            white-space: nowrap;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        tr:hover td {
+            background: var(--glass);
+            color: var(--text);
+        }
+        .tdn {
+            font-weight: 700;
+            color: var(--text);
+        }
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 2px 7px;
+            border-radius: 8px;
+            font-size: 0.6rem;
+            font-weight: 700;
+        }
+        .pill.p {
+            background: var(--gDim);
+            color: var(--green);
+            border: 1px solid rgba(0, 232, 152, 0.16);
+        }
+        .pill.a {
+            background: var(--rDim);
+            color: var(--red);
+            border: 1px solid rgba(255, 61, 88, 0.16);
+        }
+        .pill.b {
+            background: var(--vDim);
+            color: var(--violet);
+            border: 1px solid rgba(124, 92, 252, 0.16);
+        }
+        .togbtn {
+            padding: 3px 7px;
+            border-radius: 5px;
+            border: 1px solid var(--border2);
+            background: var(--glass);
+            color: var(--text2);
+            font-family: var(--font-ui);
+            font-size: 0.58rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .togbtn:hover {
+            border-color: var(--amber);
+            color: var(--amber);
+        }
+        .unban-btn {
+            padding: 3px 7px;
+            border-radius: 5px;
+            border: 1px solid rgba(124, 92, 252, 0.25);
+            background: var(--vDim);
+            color: var(--violet);
+            font-family: var(--font-ui);
+            font-size: 0.58rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .unban-btn:hover {
+            background: rgba(124, 92, 252, 0.14);
+        }
+
+        /* ========== BUTTONS ========== */
+        .btn {
+            padding: 7px 14px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: var(--glass);
+            color: var(--text);
+            font-family: var(--font-ui);
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.16s;
+            white-space: nowrap;
+        }
+        .btn:hover {
+            background: var(--glass2);
+            transform: translateY(-1px);
+        }
+        .btn:active {
+            transform: scale(0.96);
+        }
+        .bpri {
+            background: linear-gradient(135deg, rgba(0, 100, 220, 0.28), rgba(0, 184, 240, 0.16));
+            border-color: rgba(0, 184, 240, 0.28);
+            color: var(--accent);
+        }
+        .bpri:hover {
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(0, 184, 240, 0.18);
+        }
+        .bok {
+            background: rgba(0, 232, 152, 0.08);
+            border-color: rgba(0, 232, 152, 0.2);
+            color: var(--green);
+        }
+        .bok:hover {
+            background: rgba(0, 232, 152, 0.14);
+        }
+        .bdanger {
+            background: rgba(255, 61, 88, 0.06);
+            border-color: rgba(255, 61, 88, 0.2);
+            color: var(--red);
+        }
+        .bdanger:hover {
+            background: rgba(255, 61, 88, 0.14);
+        }
+        .bviolet {
+            background: var(--vDim);
+            border-color: rgba(124, 92, 252, 0.2);
+            color: var(--violet);
+        }
+        .bsm {
+            padding: 4px 10px;
+            font-size: 0.64rem;
+        }
+        .bxs {
+            padding: 2px 7px;
+            font-size: 0.58rem;
+        }
+
+        .cbadge {
+            padding: 2px 8px;
+            border-radius: 9px;
+            background: var(--aDim);
+            border: 1px solid rgba(0, 184, 240, 0.15);
+            color: var(--accent);
+            font-size: 0.6rem;
+            font-weight: 700;
+            font-family: var(--font-table);
+        }
+
+        /* ========== PRINT PANEL ========== */
+        #panel-print {
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 16px 20px;
+            gap: 10px;
+            align-items: center;
+        }
+        #panel-print::-webkit-scrollbar {
+            width: 4px;
+        }
+        #panel-print::-webkit-scrollbar-thumb {
+            background: var(--border2);
+            border-radius: 4px;
+        }
+        .print-card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: var(--rl);
+            padding: 18px 20px;
+            width: 100%;
+            max-width: 600px;
+            transition: all 0.2s;
+        }
+        .print-card:hover {
+            border-color: var(--border2);
+            box-shadow: var(--shadow-md);
+        }
+        .print-card h3 {
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .print-card p {
+            font-size: 0.68rem;
+            color: var(--text2);
+            margin-bottom: 10px;
+        }
+
+        /* ========== IMPORT ========== */
+        #panel-import {
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 28px;
+            gap: 14px;
+        }
+        .uzzone {
+            border: 2px dashed var(--border2);
+            border-radius: var(--rxl);
+            padding: 36px 28px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            max-width: 480px;
+            width: 100%;
+        }
+        .uzzone:hover,
+        .uzzone.dov {
+            border-color: var(--accent);
+            background: var(--aDim);
+        }
+        .uzicon {
+            font-size: 2.4rem;
+            margin-bottom: 8px;
+        }
+        .uztitle {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+        .uzsub {
+            font-size: 0.7rem;
+            color: var(--text2);
+        }
+
+        /* ========== OVERLAYS ========== */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(4, 8, 16, 0.84);
+            backdrop-filter: blur(12px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .overlay.show {
+            display: flex;
+        }
+        .adm-d {
+            width: 380px;
+            background: var(--surf);
+            border: 1px solid var(--border2);
+            border-radius: var(--rxl);
+            padding: 22px 26px;
+            box-shadow: var(--shadow-lg);
+            animation: popIn 0.3s var(--ease);
+        }
+        .mdtitle {
+            font-size: 0.9rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 8px 0;
+        }
+        .fgrp {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            margin-bottom: 8px;
+        }
+        .flbl {
+            font-size: 0.66rem;
+            font-weight: 600;
+            color: var(--text2);
+        }
+        .finp {
+            padding: 7px 10px;
+            background: var(--glass2);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            font-family: var(--font-ui);
+            font-size: 0.75rem;
+            outline: none;
+            transition: all 0.18s;
+            width: 100%;
+        }
+        .finp:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--aDim);
+        }
+        .finp::placeholder {
+            color: var(--text3);
+        }
+        .es {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 16px;
+            gap: 6px;
+            color: var(--text3);
+        }
+        .es .ei {
+            font-size: 2rem;
+        }
+        .es .et {
+            font-size: 0.72rem;
+        }
+
+        /* ========== TOAST ========== */
+        #toastCon {
+            position: fixed;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 99990;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            align-items: center;
+            pointer-events: none;
+        }
+        .toast {
+            padding: 7px 16px;
+            border-radius: 18px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            animation: popIn 0.25s var(--spring);
+            white-space: nowrap;
+            backdrop-filter: blur(16px);
+            border: 1px solid transparent;
+        }
+        .tok {
+            background: rgba(0, 232, 152, 0.12);
+            border-color: rgba(0, 232, 152, 0.22);
+            color: var(--green);
+        }
+        .terr {
+            background: rgba(255, 61, 88, 0.12);
+            border-color: rgba(255, 61, 88, 0.22);
+            color: var(--red);
+        }
+        .tinfo {
+            background: var(--glass2);
+            border-color: var(--border2);
+            color: var(--text);
+        }
+        .twarn {
+            background: rgba(255, 176, 0, 0.12);
+            border-color: rgba(255, 176, 0, 0.22);
+            color: var(--amber);
+        }
+        .tban {
+            background: rgba(124, 92, 252, 0.12);
+            border-color: rgba(124, 92, 252, 0.22);
+            color: var(--violet);
+        }
+
+        /* ========== PIN OVERLAY ========== */
+        #winPin {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            display: none;
+            flex-direction: column;
+            background: var(--pin-bg);
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            font-family: var(--font-ui);
+        }
+        #winPin.show {
+            display: flex;
+            animation: fadIn 0.5s ease;
+        }
+        .win-time {
+            font-size: 5rem;
+            font-weight: 200;
+            letter-spacing: -2px;
+            color: rgba(255, 255, 255, 0.92);
+            text-align: center;
+            line-height: 1;
+            font-family: 'Alexandria', sans-serif;
+            text-shadow: 0 0 60px rgba(255, 255, 255, 0.06);
+        }
+        .win-date {
+            font-size: 1rem;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.5);
+            text-align: center;
+            letter-spacing: 0.02em;
+            margin-top: 2px;
+            margin-bottom: 20px;
+        }
+        .win-card {
+            position: relative;
+            z-index: 1;
+            background: rgba(30, 30, 50, 0.55);
+            backdrop-filter: blur(60px) saturate(140%);
+            -webkit-backdrop-filter: blur(60px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            padding: 30px 36px 24px;
+            width: 340px;
+            box-shadow: 0 36px 90px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+            animation: popIn 0.5s var(--spring);
+            text-align: center;
+        }
+        .win-user {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.82);
+            margin-bottom: 4px;
+        }
+        .win-reason {
+            font-size: 0.65rem;
+            color: rgba(255, 255, 255, 0.38);
+            margin-bottom: 18px;
+        }
+        .win-dots {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .wd {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: transparent;
+            transition: all 0.16s;
+        }
+        .wd.on {
+            background: rgba(255, 255, 255, 0.85);
+            border-color: rgba(255, 255, 255, 0.85);
+            box-shadow: 0 0 12px rgba(255, 255, 255, 0.3);
+        }
+        .win-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .wpk {
+            height: 44px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.035);
+            color: rgba(255, 255, 255, 0.8);
+            font-family: var(--font-ui);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.12s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(16px);
+        }
+        .wpk:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.14);
+        }
+        .wpk:active {
+            transform: scale(0.9);
+        }
+        .wpk-sub {
+            font-size: 0.4rem;
+            color: rgba(255, 255, 255, 0.2);
+            letter-spacing: 0.1em;
+        }
+        .wpk.wok {
+            background: rgba(0, 100, 220, 0.28);
+            border-color: rgba(0, 184, 240, 0.25);
+            color: var(--accent);
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+        .win-cancel {
+            margin-top: 12px;
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.28);
+            font-family: var(--font-ui);
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .win-cancel:hover {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        .win-err-msg {
+            font-size: 0.66rem;
+            color: var(--red);
+            text-align: center;
+            min-height: 16px;
+            margin-top: 6px;
+        }
+
+        /* Print-specific: hide everything except print content */
+        @media print {
+            body {
+                overflow: auto !important;
+                background: #fff !important;
+                color: #000 !important;
+                font-family: 'Amiri', 'Traditional Arabic', serif !important;
+            }
+            #app,
+            #winPin,
+            .overlay,
+            #toastCon,
+            .bgc,
+            .orb {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            @page {
+                margin: 10mm;
+                size: A4 portrait;
+            }
+        }
+        .print-only {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="bgc"></div>
+    <div id="toastCon"></div>
+    <input type="file" id="excelFile" accept=".xls,.xlsx" style="display:none">
+
+    <!-- PIN Lock Screen -->
+    <div id="winPin">
+        <div class="win-time" id="winClock">00:00</div>
+        <div class="win-date" id="winDate"></div>
+        <div class="win-card">
+            <div class="win-user">ثانوية محساس احمد — مرسى الحجاج</div>
+            <div class="win-reason" id="winReason">أدخل رمز المشرف</div>
+            <div class="win-dots" id="winDots">
+                <div class="wd" id="wd0"></div><div class="wd" id="wd1"></div>
+                <div class="wd" id="wd2"></div><div class="wd" id="wd3"></div>
+            </div>
+            <div class="win-pad">
+                <button class="wpk" onclick="pk('1')">1</button>
+                <button class="wpk" onclick="pk('2')">2<span class="wpk-sub">ABC</span></button>
+                <button class="wpk" onclick="pk('3')">3<span class="wpk-sub">DEF</span></button>
+                <button class="wpk" onclick="pk('4')">4<span class="wpk-sub">GHI</span></button>
+                <button class="wpk" onclick="pk('5')">5<span class="wpk-sub">JKL</span></button>
+                <button class="wpk" onclick="pk('6')">6<span class="wpk-sub">MNO</span></button>
+                <button class="wpk" onclick="pk('7')">7<span class="wpk-sub">PQRS</span></button>
+                <button class="wpk" onclick="pk('8')">8<span class="wpk-sub">TUV</span></button>
+                <button class="wpk" onclick="pk('9')">9<span class="wpk-sub">WXYZ</span></button>
+                <button class="wpk" onclick="pk('del')" style="font-size:0.8rem">⌫</button>
+                <button class="wpk" onclick="pk('0')">0</button>
+                <button class="wpk wok" onclick="pk('ok')">دخول →</button>
+            </div>
+            <div class="win-err-msg" id="winErr"></div>
+            <button class="win-cancel" onclick="closePin()">إلغاء</button>
+        </div>
+    </div>
+
+    <!-- Admin Modal -->
+    <div id="adminModal" class="overlay">
+        <div class="adm-d">
+            <div class="mdtitle">⚙️ لوحة الإدارة</div>
+            <div class="divider"></div>
+            <div style="display:flex;flex-direction:column;gap:5px">
+                <button class="btn bsm" onclick="printCards();closeAdmin()">🎴 بطاقات الطلاب (للطباعة)</button>
+                <button class="btn bsm bpri" onclick="printFullReport();closeAdmin()">📑 تقرير الحضور الكامل</button>
+                <button class="btn bsm" onclick="printAbsStats();closeAdmin()">📋 تقرير الغياب والإحصائيات</button>
+                <div class="divider"></div>
+                <button class="btn bsm" onclick="switchTab('import');closeAdmin()">📂 استيراد Excel</button>
+                <button class="btn bsm bdanger" onclick="askReset();closeAdmin()">🔄 إعادة تعيين اليوم</button>
+                <button class="btn bsm" onclick="exportDB();closeAdmin()">💾 تصدير قاعدة البيانات</button>
+                <div class="divider"></div>
+                <button class="btn bsm bviolet" onclick="switchTab('alerts');closeAdmin()">🚨 التنبيهات والحظر</button>
+            </div>
+            <div class="divider"></div>
+            <button class="btn bsm" style="width:100%;justify-content:center" onclick="closeAdmin()">✕ إغلاق</button>
+        </div>
+    </div>
+
+    <!-- Forgot Card Modal -->
+    <div id="forgotModal" class="overlay">
+        <div class="adm-d" style="width:460px;max-height:70vh;overflow-y:auto">
+            <div class="mdtitle">⚠️ تسجيل بدون بطاقة</div>
+            <div style="font-size:0.66rem;color:var(--amber);background:var(--aDimA);border:1px solid rgba(255,176,0,0.18);border-radius:6px;padding:6px 10px;margin-bottom:10px;text-align:center">
+                ⚠️ أكثر من 2 مرات/أسبوع أو 3 مرات/شهر = حظر تلقائي
+            </div>
+            <div class="fgrp">
+                <div class="flbl">ابحث بالاسم أو رقم التعريف</div>
+                <input type="text" class="finp" id="fgtSearch" placeholder="اكتب للبحث..." oninput="renderFgtList()">
+            </div>
+            <div id="fgtList" style="max-height:340px;overflow-y:auto"></div>
+            <div class="divider"></div>
+            <button class="btn bsm" style="width:100%;justify-content:center" onclick="closeFgt()">إغلاق</button>
+        </div>
+    </div>
+
+    <!-- History Modal -->
+    <div id="histModal" class="overlay">
+        <div class="adm-d" style="width:640px;max-height:78vh;overflow-y:auto">
+            <div class="mdtitle" id="histTitle">سجل اليوم</div>
+            <div id="histContent"></div>
+            <div class="divider"></div>
+            <div style="display:flex;gap:6px;justify-content:flex-end">
+                <button class="btn bsm" onclick="printHistDay()">🖨️ طباعة</button>
+                <button class="btn bsm" onclick="closeHist()">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Report Modal -->
+    <div id="rptModal" class="overlay">
+        <div class="adm-d" style="width:520px;max-height:78vh;overflow-y:auto;border-color:rgba(255,61,88,0.2)">
+            <div class="mdtitle" style="color:var(--red)" id="rptTitle">📊 تقرير</div>
+            <div id="rptContent"></div>
+            <div class="divider"></div>
+            <div style="display:flex;gap:6px;justify-content:flex-end">
+                <button class="btn bsm bdanger" onclick="printRpt()">🖨️ طباعة</button>
+                <button class="btn bsm" onclick="closeRpt()">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="app">
+        <header class="hdr">
+            <div class="hbrand">
+                <div class="hlogo">
+                    <svg viewBox="0 0 22 22" fill="none"><rect x="1" y="1" width="20" height="20" rx="3" fill="none" stroke="rgba(0,184,240,0.35)" stroke-width="0.5"/><line x1="7" y1="4" x2="7" y2="8" stroke="#00b8f0" stroke-width="1.5" stroke-linecap="round"/><line x1="7" y1="8" x2="7" y2="18" stroke="#00b8f0" stroke-width="1.5" stroke-linecap="round"/><line x1="12" y1="4" x2="12" y2="18" stroke="#0068d8" stroke-width="1.5" stroke-linecap="round"/><line x1="15" y1="8" x2="15" y2="18" stroke="#00e898" stroke-width="1.5" stroke-linecap="round"/><circle cx="15" cy="6" r="2" stroke="#00e898" stroke-width="1.2" fill="none"/></svg>
+                </div>
+                <div><div class="hname">ثانوية محساس احمد</div><div class="hsub">مرسى الحجاج · ولاية وهران</div></div>
+            </div>
+            <div class="htabs">
+                <button class="tab-btn active" data-tab="scanner" onclick="switchTab('scanner')">📡 الماسح</button>
+                <button class="tab-btn" data-tab="dashboard" onclick="switchTab('dashboard')">📊 الإحصائيات</button>
+                <button class="tab-btn" data-tab="attendance" onclick="switchTab('attendance')">📅 الحضور</button>
+                <button class="tab-btn" data-tab="students" onclick="switchTab('students')">👥 الطلاب</button>
+                <button class="tab-btn" data-tab="alerts" id="alertsTab" onclick="switchTab('alerts')">🚨 التنبيهات</button>
+                <button class="tab-btn" data-tab="print" onclick="switchTab('print')">📄 التقارير</button>
+            </div>
+            <div class="hright">
+                <div class="kbadge"><div class="kdot"></div>نشط</div>
+                <button class="btn bsm bok" onclick="openFgtPin()" style="font-size:0.6rem;padding:4px 9px">⚠️ نسيان البطاقة</button>
+                <div class="hclock" id="clockChip">--:--</div>
+                <button class="hibtn" id="soundBtn" onclick="toggleSound()">🔊</button>
+                <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" title="تغيير المظهر">☀️</button>
+                <button class="hibtn" onclick="openAdminPin()">⚙️</button>
+            </div>
+        </header>
+
+        <div class="body">
+            <!-- SCANNER PANEL -->
+            <div class="panel active" id="panel-scanner" style="flex-direction:row">
+                <div class="sleft">
+                    <div class="smain">
+                        <input type="text" class="scan-hidden-inp" id="scanInp" autocomplete="off" spellcheck="false"
+                        onkeydown="if(event.key==='Enter'){event.preventDefault();doScan();}">
+                        <div class="scan-arena" id="scanArena">
+                            <div class="scan-card">
+                                <div class="scan-card-label">
+                                    <div class="scan-card-dot"></div>
+                                    <span>جاهز للمسح</span>
+                                </div>
+                                <div class="scan-barcode-wrap">
+                                    <svg class="scan-barcode-svg" viewBox="0 0 280 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="color:var(--text)">
+                                        <rect x="0"   width="3"  height="80" fill="currentColor"/>
+                                        <rect x="5"   width="1"  height="80" fill="currentColor"/>
+                                        <rect x="8"   width="4"  height="80" fill="currentColor"/>
+                                        <rect x="14"  width="2"  height="80" fill="currentColor"/>
+                                        <rect x="18"  width="5"  height="80" fill="currentColor"/>
+                                        <rect x="25"  width="1"  height="80" fill="currentColor"/>
+                                        <rect x="28"  width="3"  height="80" fill="currentColor"/>
+                                        <rect x="33"  width="2"  height="80" fill="currentColor"/>
+                                        <rect x="37"  width="4"  height="80" fill="currentColor"/>
+                                        <rect x="43"  width="1"  height="80" fill="currentColor"/>
+                                        <rect x="46"  width="6"  height="80" fill="currentColor"/>
+                                        <rect x="54"  width="2"  height="80" fill="currentColor"/>
+                                        <rect x="58"  width="3"  height="80" fill="currentColor"/>
+                                        <rect x="63"  width="1"  height="80" fill="currentColor"/>
+                                        <rect x="66"  width="5"  height="80" fill="currentColor"/>
+                                        <rect x="73"  width="2"  height="80" fill="currentColor"/>
+                                        <rect x="77"  width="4"  height="80" fill="currentColor"/>
+                                        <rect x="83"  width="1"  height="80" fill="currentColor"/>
+                                        <rect x="86"  width="3"  height="80" fill="currentColor"/>
+                                        <rect x="91"  width="2"  height="80" fill="currentColor"/>
+                                        <rect x="95"  width="6"  height="80" fill="currentColor"/>
+                                        <rect x="103" width="1"  height="80" fill="currentColor"/>
+                                        <rect x="106" width="4"  height="80" fill="currentColor"/>
+                                        <rect x="112" width="2"  height="80" fill="currentColor"/>
+                                        <rect x="116" width="3"  height="80" fill="currentColor"/>
+                                        <rect x="121" width="5"  height="80" fill="currentColor"/>
+                                        <rect x="128" width="1"  height="80" fill="currentColor"/>
+                                        <rect x="131" width="3"  height="80" fill="currentColor"/>
+                                        <rect x="136" width="2"  height="80" fill="currentColor"/>
+                                        <rect x="140" width="4"  height="80" fill="currentColor"/>
+                                        <rect x="146" width="1"  height="80" fill="currentColor"/>
+                                        <rect x="149" width="5"  height="80" fill="currentColor"/>
+                                        <rect x="156" width="2"  height="80" fill="currentColor"/>
+                                        <rect x="160" width="3"  height="80" fill="currentColor"/>
+                                        <rect x="165" width="1"  height="80" fill="currentColor"/>
+                                        <rect x="168" width="6"  height="80" fill="currentColor"/>
+                                        <rect x="176" width="2"  height="80" fill="currentColor"/>
+                                        <rect x="180" width="4"  height="80" fill="currentColor"/>
+                                        <rect x="186" width="1"  height="80" fill="currentColor"/>
+                                        <rect x="189" width="3"  height="80" fill="currentColor"/>
+                                        <rect x="194" width="2"  height="80" fill="currentColor"/>
+                                        <rect x="198" width="5"  height="80" fill="currentColor"/>
+                                        <rect x="205" width="1"  height="80" fill="currentColor"/>
+                                        <rect x="208" width="4"  height="80" fill="currentColor"/>
+                                        <rect x="214" width="2"  height="80" fill="currentColor"/>
+                                        <rect x="218" width="3"  height="80" fill="currentColor"/>
+                                        <rect x="223" width="1"  height="80" fill="currentColor"/>
+                                        <rect x="226" width="6"  height="80" fill="currentColor"/>
+                                        <rect x="234" width="2"  height="80" fill="currentColor"/>
+                                        <rect x="238" width="4"  height="80" fill="currentColor"/>
+                                        <rect x="244" width="1"  height="80" fill="currentColor"/>
+                                        <rect x="247" width="3"  height="80" fill="currentColor"/>
+                                        <rect x="252" width="5"  height="80" fill="currentColor"/>
+                                        <rect x="259" width="2"  height="80" fill="currentColor"/>
+                                        <rect x="263" width="4"  height="80" fill="currentColor"/>
+                                        <rect x="269" width="1"  height="80" fill="currentColor"/>
+                                        <rect x="272" width="3"  height="80" fill="currentColor"/>
+                                        <rect x="277" width="3"  height="80" fill="currentColor"/>
+                                    </svg>
+                                    <div class="scan-laser"></div>
+                                    <div class="scan-bracket tl"></div>
+                                    <div class="scan-bracket tr"></div>
+                                    <div class="scan-bracket bl"></div>
+                                    <div class="scan-bracket br"></div>
+                                </div>
+                                <div class="scan-hint">وجّه الباركود نحو <strong>الماسح الضوئي</strong> أو اكتب الرقم يدوياً</div>
+                            </div>
+                            <!-- kept for JS compatibility -->
+                            <div class="sa-core"><div class="sa-icon">📡</div></div>
+                        </div>
+                        <div class="sa-status">⚡ جاهز للمسح ⚡</div>
+                        <div class="sa-warn">— نظام الحضور الآلي —</div>
+                        <div class="result-zone" id="resultZone"></div>
+                    </div>
+                    <div class="scan-stats">
+                        <div class="sstat"><div class="sv svb" id="ss-total">0</div><div class="sl">الإجمالي</div></div>
+                        <div class="sstat"><div class="sv svg" id="ss-present">0</div><div class="sl">حاضر</div></div>
+                        <div class="sstat"><div class="sv svr" id="ss-absent">0</div><div class="sl">غائب</div></div>
+                        <div class="sstat"><div class="sv sva" id="ss-pct">0%</div><div class="sl">نسبة الحضور</div></div>
+                        <div class="sstat"><div class="sv svv" id="ss-banned">0</div><div class="sl">محظور</div></div>
+                    </div>
+                </div>
+                <div class="sfeed">
+                    <div class="fhdr"><span>آخر العمليات</span><span id="feedCnt" style="color:var(--text2)"></span></div>
+                    <div class="flist" id="feedList"></div>
+                    <div class="fprog">
+                        <div class="plbl"><span>نسبة الحضور</span><span id="progPct" style="color:var(--accent)">0%</span></div>
+                        <div class="ptrack"><div class="pfill" id="progFill" style="width:0%"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DASHBOARD -->
+            <div class="panel" id="panel-dashboard">
+                <div class="d4">
+                    <div class="sc"><div class="scicon">👥</div><div class="scval" id="ds-total" style="color:var(--accent)">0</div><div class="sclbl">إجمالي</div></div>
+                    <div class="sc"><div class="scicon">✅</div><div class="scval" id="ds-present" style="color:var(--green)">0</div><div class="sclbl">حاضر</div></div>
+                    <div class="sc"><div class="scicon">❌</div><div class="scval" id="ds-absent" style="color:var(--red)">0</div><div class="sclbl">غائب</div></div>
+                    <div class="sc"><div class="scicon">🚫</div><div class="scval" id="ds-banned" style="color:var(--violet)">0</div><div class="sclbl">محظور</div></div>
+                </div>
+                <div class="d2">
+                    <div class="dcard"><div class="dctitle">الحضور حسب الأقسام</div><div id="classBreak"></div></div>
+                    <div class="dcard" style="display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap">
+                        <div style="text-align:center"><div style="font-size:2.5rem;font-weight:800;color:var(--accent)" id="ringPct">0%</div><div style="font-size:0.6rem;color:var(--text2)">نسبة الحضور</div></div>
+                        <div style="display:flex;flex-direction:column;gap:5px">
+                            <span style="font-size:0.66rem;color:var(--text2)">✅ حاضر: <strong id="rPresent" style="color:var(--green)">0</strong></span>
+                            <span style="font-size:0.66rem;color:var(--text2)">❌ غائب: <strong id="rAbsent" style="color:var(--red)">0</strong></span>
+                            <span style="font-size:0.66rem;color:var(--text2)">🚫 محظور: <strong id="rBanned" style="color:var(--violet)">0</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ATTENDANCE TABLE (GROUPED BY LEVEL -> SPECIALITY -> CLASS) -->
+            <div class="panel" id="panel-attendance">
+                <div class="listtools">
+                    <select class="fsel" id="attLevel" onchange="populateBranchSection()">
+                        <option value="">كل المستويات</option>
+                        <option value="أولى">أولى</option>
+                        <option value="ثانية">ثانية</option>
+                        <option value="ثالثة">ثالثة</option>
+                    </select>
+                    <select class="fsel" id="attBranch" onchange="onBranchChange()">
+                        <option value="">كل الشعب</option>
+                    </select>
+                    <select class="fsel" id="attSection" onchange="renderAtt()">
+                        <option value="">كل الأفواج</option>
+                    </select>
+                    <select class="fsel" id="attStatus" onchange="renderAtt()">
+                        <option value="">كل الحالات</option>
+                        <option value="present">حاضر</option>
+                        <option value="absent">غائب</option>
+                        <option value="banned">محظور</option>
+                    </select>
+                    <div class="sw"><span class="ssi">🔍</span><input type="text" class="ssinp" id="attSearch" placeholder="ابحث..." oninput="renderAtt()"></div>
+                    <span style="font-size:0.6rem;color:var(--text3)">🔒 التعديل يتطلب رمز المشرف</span>
+                </div>
+                <div class="twrap"><table>
+                        <thead><tr><th>الاسم واللقب</th><th>المستوى</th><th>الشعبة</th><th>الفوج</th><th>تاريخ الميلاد</th><th>رقم التعريف</th><th>التسجيل</th><th>الحالة</th><th>تعديل</th></tr></thead>
+                        <tbody id="attBody"></tbody>
+                </table></div>
+            </div>
+
+            <!-- STUDENTS TABLE (PROFESSIONAL) -->
+            <div class="panel" id="panel-students">
+                <div class="listtools">
+                    <select class="fsel" id="stuLevel" onchange="renderStudents()"><option value="">كل المستويات</option><option value="أولى">أولى</option><option value="ثانية">ثانية</option><option value="ثالثة">ثالثة</option></select>
+                    <select class="fsel" id="stuBranch" onchange="renderStudents()"><option value="">كل الشعب</option></select>
+                    <div class="sw"><span class="ssi">🔍</span><input type="text" class="ssinp" id="stuSearch" placeholder="ابحث باسم أو رقم..." oninput="renderStudents()"></div>
+                    <span id="stuCount" class="cbadge"></span>
+                    <button class="btn bsm" onclick="switchTab('import')">📂 استيراد</button>
+                </div>
+                <div class="twrap"><table>
+                        <thead><tr><th>رقم التعريف</th><th>اللقب</th><th>الاسم</th><th>المستوى</th><th>الشعبة</th><th>الفوج</th><th>تاريخ الميلاد</th><th>النظام</th><th>الحضور</th><th>الغياب</th><th>نسيان</th><th>حالة</th></tr></thead>
+                        <tbody id="stuBody"></tbody>
+                </table></div>
+            </div>
+
+            <!-- ALERTS -->
+            <div class="panel" id="panel-alerts">
+                <div class="listtools">
+                    <span style="font-size:0.7rem;font-weight:700;color:var(--text2)">🚨 التنبيهات والحظر</span>
+                    <span id="alertCountBadge" class="cbadge" style="background:var(--rDim);border-color:rgba(255,61,88,0.2);color:var(--red)"></span>
+                    <button class="btn bsm" onclick="renderAlerts()">🔄 تحديث</button>
+                    <button class="btn bsm bpri" onclick="printAlertsReport()">🖨️ تقرير</button>
+                </div>
+                <div class="twrap" id="altScroll" style="padding:12px"></div>
+            </div>
+
+            <!-- PRINT PANEL -->
+            <div class="panel" id="panel-print">
+                <div style="max-width:640px;width:100%">
+                    <h2 style="font-size:1.1rem;font-weight:800;margin-bottom:4px;text-align:center">📄 التقارير الرسمية</h2>
+                    <p style="text-align:center;color:var(--text2);font-size:0.7rem;margin-bottom:16px">تقارير وزارية رسمية جاهزة للطباعة</p>
+                    <div class="print-card">
+                        <h3>📑 تقرير الحضور اليومي الكامل</h3>
+                        <p>تقرير رسمي يشمل جميع الطلاب مع حالة الحضور والوقت — مناسب للطباعة والتوقيع</p>
+                        <button class="btn bpri" onclick="printFullReport()">🖨️ طباعة التقرير الكامل</button>
+                    </div>
+                    <div class="print-card" style="margin-top:8px">
+                        <h3>📋 تقرير الغياب والإحصائيات</h3>
+                        <p>قائمة الغائبين مع إحصائيات حسب الأقسام — تقرير إداري مفصل</p>
+                        <button class="btn bdanger" onclick="printAbsStats()">🖨️ طباعة تقرير الغياب</button>
+                    </div>
+                    <div class="print-card" style="margin-top:8px">
+                        <h3>🎴 بطاقات الطلاب</h3>
+                        <p>بطاقات تعريفية تحتوي على الباركود — 35 بطاقة في الصفحة</p>
+                        <button class="btn" onclick="printCards()">🖨️ طباعة البطاقات</button>
+                    </div>
+                    <div class="print-card" style="margin-top:8px">
+                        <h3>🚨 تقرير التنبيهات والحظر</h3>
+                        <p>تقرير شامل للطلاب المحظورين مع أسباب الحظر</p>
+                        <button class="btn bviolet" onclick="printAlertsReport()">🖨️ طباعة تقرير التنبيهات</button>
+                    </div>
+                    <div class="print-card" style="margin-top:8px">
+                        <h3>💾 تصدير قاعدة البيانات</h3>
+                        <p>تصدير كامل للبيانات بصيغة JSON للنسخ الاحتياطي</p>
+                        <button class="btn" onclick="exportDB()">💾 تصدير JSON</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- IMPORT -->
+            <div class="panel" id="panel-import">
+                <div class="uzzone" id="uzzone" onclick="triggerUp()">
+                    <div class="uzicon">📊</div>
+                    <div class="uztitle">رفع ملف Excel</div>
+                    <div class="uzsub">اضغط أو اسحب ملف .xls / .xlsx</div>
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:8px">
+                        <span style="padding:2px 8px;border-radius:10px;font-size:0.6rem;background:var(--glass2);border:1px solid var(--border);color:var(--text2)">✅ رقم التعريف</span>
+                        <span style="padding:2px 8px;border-radius:10px;font-size:0.6rem;background:var(--glass2);border:1px solid var(--border);color:var(--text2)">✅ الاسم واللقب</span>
+                        <span style="padding:2px 8px;border-radius:10px;font-size:0.6rem;background:var(--glass2);border:1px solid var(--border);color:var(--text2)">✅ نصف داخلي</span>
+                    </div>
+                </div>
+                <div id="importStatus" style="width:100%;max-width:480px;margin-top:10px"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           CONSTANTS & STATE
+        ===================================================================== */
+        const PIN = '2026';
+        const SECRET = 'MAHSAS_CAFET_V8_2026';
+        const SKS = 'cafetv8_students';
+        const SKAP = 'cafetv8_att_';
+        const SKFGT = 'cafetv8_forgot';
+        const SKBAN = 'cafetv8_bans';
+        const SKSND = 'cafetv8_sound';
+        const SKRPT = 'cafetv8_reports';
+        const FGT_WEEK = 2;
+        const FGT_MON = 3;
+
+        let students = [];
+        let state = { attendance: {}, date: today() };
+        let recentScans = [];
+        let soundOn = true;
+        let curTab = 'scanner';
+        let pinCB = null;
+        let pinBuf = '';
+        let viewDate = null;
+        let rptStudent = null;
+
+        function today() { return new Date().toISOString().slice(0, 10); }
+
+        function el(id) { return document.getElementById(id); }
+
+        function esc(s) { return String(s || '').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+        /* =====================================================================
+           STORAGE
+        ===================================================================== */
+        function getDayObj(d) {
+            try { const r = localStorage.getItem(SKAP + d); return r ? JSON.parse(r) : { attendance: {}, date: d }; } catch (
+                e) { return { attendance: {}, date: d }; }
+        }
+
+        function saveDayObj(ds) { try { localStorage.setItem(SKAP + ds.date, JSON.stringify(ds)); } catch (e) {} }
+
+        function saveState() {
+            saveDayObj(state);
+            try { localStorage.setItem(SKS, JSON.stringify(students));
+                localStorage.setItem('cafetv8_recent', JSON.stringify(recentScans)); } catch (e) {}
+        }
+
+        function allDates() {
+            const ds = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && k.startsWith(SKAP)) { const d = k.slice(SKAP.length); if (/^\d{4}-\d{2}-\d{2}$/.test(d)) ds.push(
+                        d); }
+            }
+            return ds.sort().reverse();
+        }
+
+        function loadData() {
+            try {
+                const s = localStorage.getItem(SKS);
+                if (s) students = JSON.parse(s);
+                state = getDayObj(today());
+                const r = localStorage.getItem('cafetv8_recent');
+                if (r) recentScans = JSON.parse(r);
+                soundOn = localStorage.getItem(SKSND) !== '0';
+                el('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+            } catch (e) {}
+        }
+
+        function getBans() { try { return JSON.parse(localStorage.getItem(SKBAN) || '{}'); } catch (e) { return {}; } }
+
+        function saveBans(b) { try { localStorage.setItem(SKBAN, JSON.stringify(b)); } catch (e) {} }
+
+        function getFgts() { try { return JSON.parse(localStorage.getItem(SKFGT) || '{}'); } catch (e) { return {}; } }
+
+        function saveFgts(f) { try { localStorage.setItem(SKFGT, JSON.stringify(f)); } catch (e) {} }
+
+        function getRpts() { try { return JSON.parse(localStorage.getItem(SKRPT) || '[]'); } catch (e) { return []; } }
+
+        function saveRpts(r) { try { localStorage.setItem(SKRPT, JSON.stringify(r)); } catch (e) {} }
+
+        function isBanned(id) { return !!getBans()[id]?.banned; }
+
+        function banStudent(id, reason) {
+            const bans = getBans();
+            bans[id] = { banned: true, reason, date: today(), banDate: Date.now() };
+            saveBans(bans);
+            saveState();
+            updateAlertBadge();
+        }
+
+        function unbanStudent(id) { const bans = getBans(); delete bans[id];
+            saveBans(bans);
+            updateAlertBadge(); }
+
+        function logForgotCard(id) {
+            const fgts = getFgts();
+            if (!fgts[id]) fgts[id] = [];
+            fgts[id].push({ date: today(), ts: Date.now() });
+            saveFgts(fgts);
+            const now = Date.now();
+            const weekMs = 7 * 24 * 3600 * 1000;
+            const weekEntries = fgts[id].filter(f => now - f.ts <= weekMs);
+            const monthStart = new Date();
+            monthStart.setDate(1);
+            monthStart.setHours(0, 0, 0, 0);
+            const monthEntries = fgts[id].filter(f => new Date(f.date) >= monthStart);
+            if (weekEntries.length >= FGT_WEEK) { banStudent(id, 'نسيان البطاقة ' + weekEntries.length + ' مرات خلال أسبوع');
+                toast('🚫 تم حظر الطالب (نسيان متكرر/أسبوع)', 'ban');
+                generateFgtReport(id); return; }
+            if (monthEntries.length >= FGT_MON) { banStudent(id, 'نسيان البطاقة ' + monthEntries.length + ' مرات خلال الشهر');
+                toast('🚫 تم حظر الطالب (نسيان متكرر/شهر)', 'ban');
+                generateFgtReport(id); }
+        }
+
+        function getFgtCount(id, period = 'month') {
+            const fgts = getFgts()[id] || [];
+            if (period === 'week') { const now = Date.now(),
+                    wk = 7 * 24 * 3600 * 1000; return fgts.filter(f => now - f.ts <= wk).length; }
+            const ms = new Date();
+            ms.setDate(1);
+            ms.setHours(0, 0, 0, 0);
+            return fgts.filter(f => new Date(f.date) >= ms).length;
+        }
+
+        function getFgtTotal(id) { return (getFgts()[id] || []).length; }
+
+        function getAbsCount(id) {
+            const dates = allDates();
+            let count = 0;
+            for (const d of dates) { const ds = getDayObj(d); if (!ds.attendance[id]?.present) count++; }
+            return count;
+        }
+
+        function generateFgtReport(id) {
+            const s = findById(id);
+            if (!s) return;
+            const fgts = getFgts()[id] || [];
+            const rpts = getRpts();
+            rpts.push({ type: 'forgot', studentId: id, name: s.firstName + ' ' + s.lastName, level: s.level,
+                branch: s.branch, section: s.section, dates: fgts.map(f => f.date), generatedAt: Date.now(),
+                reason: getBans()[id]?.reason || '' });
+            saveRpts(rpts);
+            updateAlertBadge();
+        }
+
+        /* =====================================================================
+           HELPERS
+        ===================================================================== */
+        function makeToken(id) { return CryptoJS.HmacSHA256(id, SECRET).toString().substring(0, 20).toUpperCase(); }
+
+        function findByToken(t) { return students.find(s => s.secureToken === t.trim().toUpperCase()); }
+
+        function findById(id) { return students.find(s => s.id === id); }
+
+        function isPresent(id) { return !!(state.attendance[id]?.present); }
+
+        function isPresentOn(id, ds) { return !!(ds.attendance[id]?.present); }
+
+        function initials(s) { return ((s.firstName || '')[0] || '') + ((s.lastName || '')[0] || ''); }
+
+        /* =====================================================================
+           AUDIO
+        ===================================================================== */
+        let audioCtx = null;
+
+        function getAC() { if (!audioCtx) audioCtx = new(window.AudioContext || window.webkitAudioContext)(); if (audioCtx
+                .state === 'suspended') audioCtx.resume(); return audioCtx; }
+
+        function tone(f, d, type = 'sine', vol = 0.18) { if (!soundOn) return; try { const ctx = getAC(),
+                    n = ctx.currentTime; const o = ctx.createOscillator(),
+                    g = ctx.createGain();
+                o.connect(g);
+                g.connect(ctx.destination);
+                o.type = type;
+                o.frequency.value = f;
+                g.gain.setValueAtTime(vol, n);
+                g.gain.exponentialRampToValueAtTime(0.001, n + d);
+                o.start(n);
+                o.stop(n + d); } catch (e) {} }
+
+        function sndOk() { tone(880, 0.1); tone(1100, 0.12, 'sine', 0.18, 0.09); }
+
+        function sndWarn() { tone(660, 0.08, 'triangle', 0.13); tone(660, 0.08, 'triangle', 0.13, 0.1); }
+
+        function sndErr() { tone(220, 0.25, 'sawtooth', 0.08); }
+
+        function sndTick() { tone(600, 0.03, 'sine', 0.05); }
+
+        function sndBan() { tone(150, 0.35, 'sawtooth', 0.12); }
+
+        function toggleSound() { soundOn = !soundOn;
+            el('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+            localStorage.setItem(SKSND, soundOn ? '1' : '0'); if (soundOn) tone(800, 0.06, 'sine', 0.06); }
+
+        /* =====================================================================
+           PIN SYSTEM
+        ===================================================================== */
+        function updateWinClock() {
+            const n = new Date();
+            el('winClock').textContent = n.toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit',
+            hour12: false });
+            el('winDate').textContent = n.toLocaleDateString('ar-DZ', { weekday: 'long', year: 'numeric', month: 'long',
+                day: 'numeric' });
+        }
+        setInterval(() => { if (el('winPin').classList.contains('show')) updateWinClock(); }, 1000);
+
+        function showPin(reason, cb) { pinCB = cb;
+            pinBuf = '';
+            updateWinDots();
+            el('winReason').textContent = reason || 'أدخل رمز المشرف';
+            el('winErr').textContent = '';
+            updateWinClock();
+            el('winPin').classList.add('show'); }
+
+        function closePin() { el('winPin').classList.remove('show');
+            pinCB = null;
+            pinBuf = ''; }
+
+        function pk(k) {
+            sndTick();
+            if (k === 'del') { pinBuf = pinBuf.slice(0, -1);
+                updateWinDots();
+                el('winErr').textContent = ''; return; }
+            if (k === 'ok' || pinBuf.length >= 4) { if (k !== 'ok') { pinBuf += k;
+                    updateWinDots(); } checkPin(); return; }
+            pinBuf += k;
+            updateWinDots(); if (pinBuf.length === 4) setTimeout(checkPin, 150);
+        }
+
+        function updateWinDots() { for (let i = 0; i < 4; i++) { const d = el('wd' + i); if (d) d.className = 'wd' + (i <
+                    pinBuf.length ? ' on' : ''); } }
+
+        function checkPin() {
+            if (pinBuf === PIN) {
+                sndOk();
+                el('winPin').classList.remove('show');
+                if (pinCB) { const cb = pinCB;
+                    pinCB = null;
+                    pinBuf = '';
+                    cb(); } else { pinBuf = ''; }
+            } else {
+                sndErr();
+                for (let i = 0; i < 4; i++) { const d = el('wd' + i); if (d) d.className = 'wd err'; }
+                el('winErr').textContent = 'رمز خاطئ — حاول مرة أخرى';
+                setTimeout(() => { pinBuf = '';
+                    updateWinDots();
+                    el('winErr').textContent = ''; }, 800);
+            }
+        }
+
+        /* =====================================================================
+           MODALS
+        ===================================================================== */
+        function openAdminPin() { showPin('الوصول إلى لوحة الإدارة', openAdmin); }
+
+        function openAdmin() { el('adminModal').classList.add('show'); }
+
+        function closeAdmin() { el('adminModal').classList.remove('show'); }
+        el('adminModal').addEventListener('click', e => { if (e.target === el('adminModal')) closeAdmin(); });
+
+        function openFgtPin() { showPin('تسجيل بدون بطاقة — رمز المشرف', openFgt); }
+
+        function openFgt() { el('forgotModal').classList.add('show');
+            el('fgtSearch').value = '';
+            renderFgtList();
+            setTimeout(() => el('fgtSearch').focus(), 100); }
+
+        function closeFgt() { el('forgotModal').classList.remove('show'); }
+        el('forgotModal').addEventListener('click', e => { if (e.target === el('forgotModal')) closeFgt(); });
+
+        function openHist(d) { viewDate = d;
+            buildHistContent(d);
+            el('histModal').classList.add('show'); }
+
+        function closeHist() { el('histModal').classList.remove('show');
+            viewDate = null; }
+        el('histModal').addEventListener('click', e => { if (e.target === el('histModal')) closeHist(); });
+
+        function openRpt(sid) { rptStudent = sid;
+            buildRptContent(sid);
+            el('rptModal').classList.add('show'); }
+
+        function closeRpt() { el('rptModal').classList.remove('show');
+            rptStudent = null; }
+        el('rptModal').addEventListener('click', e => { if (e.target === el('rptModal')) closeRpt(); });
+
+        /* =====================================================================
+           FORGOT LIST
+        ===================================================================== */
+        function renderFgtList() {
+            const q = el('fgtSearch').value.trim().toLowerCase();
+            const bans = getBans();
+            const filtered = students.filter(s => {
+                if (!q) return true;
+                return (s.firstName + ' ' + s.lastName).toLowerCase().includes(q) || s.id.toLowerCase()
+                    .includes(q);
+            }).slice(0, 18);
+            const list = el('fgtList');
+            if (!filtered.length) { list.innerHTML =
+                    '<div style="text-align:center;padding:14px;color:var(--text3);font-size:0.72rem">لا توجد نتائج</div>'; return; }
+            list.innerHTML = filtered.map(s => {
+                const banned = isBanned(s.id);
+                const present = isPresent(s.id);
+                const wf = getFgtCount(s.id, 'week');
+                return `<div style="display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:6px;border:1px solid ${banned?'rgba(124,92,252,0.2)':'var(--border)'};background:${banned?'var(--vDim)':'var(--glass)'};margin-bottom:3px;cursor:${banned?'not-allowed':'pointer'};opacity:${banned?'0.7':'1'}" onclick="${banned?'':'markForgot(\''+s.id+'\')'}">
+          <div style="flex:1"><div style="font-size:0.7rem;font-weight:700">${esc(s.firstName)} ${esc(s.lastName)}</div>
+          <div style="font-size:0.6rem;color:var(--text2)">${esc(s.level)} · فوج ${esc(s.section)}${wf>0?` · <span style="color:var(--amber)">${wf} نسيان/أسبوع</span>`:''}</div></div>
+          ${banned?'<span style="font-size:0.64rem;color:var(--violet)">🚫 محظور</span>':present?'<span style="font-size:0.64rem;color:var(--green)">✅ مسجّل</span>':'<button class="btn bsm bok" onclick="event.stopPropagation();markForgot(\''+s.id+'\')">تسجيل</button>'}
+        </div>`;
+            }).join('');
+        }
+
+        function markForgot(id) {
+            const s = findById(id);
+            if (!s) return;
+            if (isBanned(id)) { toast('الطالب محظور', 'ban'); return; }
+            if (isPresent(id)) { toast('مسجّل مسبقاً', 'warn');
+                closeFgt(); return; }
+            const time = new Date().toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit' });
+            state.attendance[id] = { present: true, time, manual: true };
+            recentScans.unshift({ id, name: s.firstName + ' ' + s.lastName, time });
+            if (recentScans.length > 60) recentScans.pop();
+            logForgotCard(id);
+            saveState();
+            refreshStats();
+            renderFeed();
+            if (!isBanned(id)) toast('✅ تم تسجيل ' + s.firstName + ' ' + s.lastName, 'ok');
+            sndOk();
+            closeFgt();
+        }
+
+        /* =====================================================================
+           SCAN
+        ===================================================================== */
+        function doScan() {
+            const inp = el('scanInp');
+            const val = inp.value.trim();
+            inp.value = '';
+            if (!val) { toast('أدخل الرمز أولاً', 'warn'); return; }
+            handleScan(val);
+            setTimeout(() => inp.focus(), 80);
+        }
+
+        const lastScanTimeByStudent = {};
+
+        function handleScan(raw) {
+            if (!students.length) { showResult('err', '⚠️', 'لا توجد بيانات', 'استورد ملف Excel أولاً');
+                sndErr(); return; }
+            let s = findByToken(raw) || findById(raw);
+            if (!s) {
+                showResult('err', '👾', 'رمز غير معروف', 'غير موجود في النظام');
+                addFeed('err', '?', 'رمز غير معروف', '—');
+                sndErr(); return;
+            }
+            if (isBanned(s.id)) {
+                const ban = getBans()[s.id];
+                showResult('ban', '🚫', s.firstName + ' ' + s.lastName, 'محظور: ' + (ban?.reason || ''));
+                addFeed('ban', initials(s), s.firstName + ' ' + s.lastName, 'محظور');
+                sndBan(); return;
+            }
+            const now = Date.now();
+            const COOLDOWN_MS = 8000;
+            if (lastScanTimeByStudent[s.id] && (now - lastScanTimeByStudent[s.id]) < COOLDOWN_MS) {
+                showResult('dup', '⚠️', s.firstName + ' ' + s.lastName, 'تم المسح مؤخراً — لا حاجة للتكرار');
+                addFeed('dup', initials(s), s.firstName + ' ' + s.lastName, 'تكرار');
+                sndWarn(); return;
+            }
+            if (isPresent(s.id)) {
+                showResult('dup', '⚠️', s.firstName + ' ' + s.lastName, 'مسجّل مسبقاً · ' + state.attendance[s.id].time);
+                addFeed('dup', initials(s), s.firstName + ' ' + s.lastName, 'مسبق');
+                sndWarn();
+                lastScanTimeByStudent[s.id] = now; return;
+            }
+            const time = new Date().toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit' });
+            state.attendance[s.id] = { present: true, time, manual: false };
+            recentScans.unshift({ id: s.id, name: s.firstName + ' ' + s.lastName, time });
+            if (recentScans.length > 60) recentScans.pop();
+            saveState();
+            refreshStats();
+            lastScanTimeByStudent[s.id] = now;
+            showResult('ok', initials(s), s.firstName + ' ' + s.lastName, 'تم التسجيل بنجاح · ' + time);
+            addFeed('ok', initials(s), s.firstName + ' ' + s.lastName, time);
+            sndOk();
+        }
+
+        function showResult(type, icon, name, detail) {
+            const z = el('resultZone');
+            const t = new Date().toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit' });
+            z.innerHTML = `<div class="rcard ${type}">
+        <div class="rav">${esc(icon)}</div>
+        <div class="rinfo"><div class="rname">${esc(name)}</div><div class="rdet">${esc(detail)}</div></div>
+        ${type==='ok'?`<div style="font-size:1.2rem;font-weight:800;opacity:0.5;color:var(--green)">${t}</div>`:''}
+      </div>`;
+            if (type === 'ok') setTimeout(() => { if (z.querySelector('.rcard.ok')) z.innerHTML = ''; }, 4000);
+        }
+
+        /* =====================================================================
+           FEED
+        ===================================================================== */
+        function addFeed(type, av, name, time) {
+            const list = el('feedList');
+            const d = document.createElement('div');
+            d.className = `fi ${type}`;
+            d.innerHTML =
+                `<div class="fiav ${type}">${esc(av)}</div><div class="finame">${esc(name)}</div><div class="fitime">${esc(time)}</div>`;
+            list.insertBefore(d, list.firstChild); while (list.children.length > 35) list.removeChild(list.lastChild);
+            el('feedCnt').textContent = list.children.length + ' عملية';
+        }
+
+        function renderFeed() {
+            el('feedList').innerHTML = '';
+            recentScans.slice(0, 35).forEach(r => { const s = findById(r.id); const av = s ? initials(s) : '··';
+                addFeed('ok', av, r.name, r.time); });
+        }
+
+        /* =====================================================================
+           STATS
+        ===================================================================== */
+        function refreshStats() {
+            const total = students.length;
+            const present = students.filter(s => isPresent(s.id)).length;
+            const absent = total - present;
+            const pct = total ? Math.round(present / total * 100) : 0;
+            const banned = Object.keys(getBans()).filter(id => getBans()[id]?.banned).length;
+            el('ss-total').textContent = total;
+            el('ss-present').textContent = present;
+            el('ss-absent').textContent = absent;
+            el('ss-pct').textContent = pct + '%';
+            el('ss-banned').textContent = banned;
+            el('progFill').style.width = pct + '%';
+            el('progPct').textContent = pct + '%';
+            el('ds-total').textContent = total;
+            el('ds-present').textContent = present;
+            el('ds-absent').textContent = absent;
+            el('ds-banned').textContent = banned;
+            el('ringPct').textContent = pct + '%';
+            el('rPresent').textContent = present;
+            el('rAbsent').textContent = absent;
+            el('rBanned').textContent = banned;
+            updateAlertBadge();
+            if (curTab === 'dashboard') updateDash();
+        }
+
+        function updateAlertBadge() {
+            const bansCount = Object.keys(getBans()).filter(id => getBans()[id]?.banned).length;
+            const t = el('alertsTab');
+            if (t) t.classList.toggle('has-alert', bansCount > 0);
+            const badge = el('alertCountBadge');
+            if (badge) badge.textContent = bansCount + ' تنبيه';
+        }
+
+        function updateDash() {
+            refreshStats();
+            renderClassBreak();
+        }
+
+        function renderClassBreak() {
+            const g = {};
+            students.forEach(s => { const k = `${s.level||'?'} — فوج ${s.section||'?'}`; if (!g[k]) g[k] = { t: 0, p: 0 };
+                g[k].t++; if (isPresent(s.id)) g[k].p++; });
+            const e = el('classBreak');
+            if (!Object.keys(g).length) { e.innerHTML =
+                    '<div style="text-align:center;padding:20px;color:var(--text3)">لا توجد بيانات</div>'; return; }
+            e.innerHTML = Object.entries(g).sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => {
+                const pct = v.t ? Math.round(v.p / v.t * 100) : 0;
+                return `<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+          <span style="font-size:0.64rem;color:var(--text2);min-width:130px">${esc(k)}</span>
+          <div style="flex:1;height:3px;background:var(--glass2);border-radius:3px;overflow:hidden"><div style="height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent2),var(--accent));width:${pct}%"></div></div>
+          <span style="font-size:0.6rem;font-weight:700;color:var(--text2);min-width:36px">${v.p}/${v.t}</span></div>`;
+            }).join('');
+        }
+
+        /* =====================================================================
+           ATTENDANCE TABLE (GROUPED BY LEVEL -> BRANCH -> SECTION)
+        ===================================================================== */
+        function populateBranchSection() {
+            const level = el('attLevel').value;
+            const branchSel = el('attBranch');
+            const sectionSel = el('attSection');
+            // Branches
+            const branches = [...new Set(students.filter(s => !level || s.level === level).map(s => s.branch).filter(Boolean))].sort();
+            const curBranch = branchSel.value;
+            branchSel.innerHTML = '<option value="">كل الشعب</option>' + branches.map(b => `<option value="${b}"${b===curBranch?' selected':''}>${b}</option>`).join('');
+            // Sections
+            const branch = branchSel.value;
+            const sections = [...new Set(students.filter(s => (!level || s.level === level) && (!branch || s.branch === branch)).map(s => s.section).filter(Boolean))].sort();
+            const curSection = sectionSel.value;
+            sectionSel.innerHTML = '<option value="">كل الأفواج</option>' + sections.map(s => `<option value="${s}"${s===curSection?' selected':''}>${s}</option>`).join('');
+            renderAtt();
+        }
+
+        function onBranchChange() { populateBranchSection(); }
+
+        function toggleGroup(id) {
+            const el = document.getElementById(id);
+            if (el) el.style.display = el.style.display === 'none' ? '' : 'none';
+        }
+
+        function renderAtt() {
+            const q = (el('attSearch')?.value || '').toLowerCase();
+            const lvl = el('attLevel')?.value || '';
+            const br = el('attBranch')?.value || '';
+            const sec = el('attSection')?.value || '';
+            const status = el('attStatus')?.value || '';
+            const bans = getBans();
+            let filtered = students.filter(s => {
+                if (lvl && s.level !== lvl) return false;
+                if (br && s.branch !== br) return false;
+                if (sec && s.section !== sec) return false;
+                const banned = !!bans[s.id]?.banned;
+                if (status === 'present' && !isPresent(s.id)) return false;
+                if (status === 'absent' && (isPresent(s.id) || banned)) return false;
+                if (status === 'banned' && !banned) return false;
+                if (q && !(s.firstName + ' ' + s.lastName).toLowerCase().includes(q) && !s.id.toLowerCase().includes(q)) return false;
+                return true;
+            });
+            const groups = new Map();
+            filtered.forEach(s => {
+                const key = `${s.level || '?'}|${s.branch || '?'}|${s.section || '?'}`;
+                if (!groups.has(key)) groups.set(key, []);
+                groups.get(key).push(s);
+            });
+            const body = el('attBody');
+            if (!groups.size) {
+                body.innerHTML = '<tr><td colspan="9"><div class="es"><div class="ei">🔍</div><div class="et">لا توجد نتائج</div></div></td></tr>';
+                return;
+            }
+            let html = '';
+            const sortedKeys = [...groups.keys()].sort();
+            sortedKeys.forEach(key => {
+                const [lvl, br, sec] = key.split('|');
+                const studs = groups.get(key);
+                const total = studs.length;
+                const present = studs.filter(s => isPresent(s.id)).length;
+                const groupId = 'grp_' + key.replace(/[|\\s]+/g, '_');
+                html += `<tr class="group-header" style="background:var(--glass2);cursor:pointer;font-weight:700" onclick="toggleGroup('${groupId}')">`;
+                html += `<td colspan="5">${esc(lvl)} - ${esc(br)} - فوج ${esc(sec)}</td>`;
+                html += `<td style="text-align:center">${present}/${total} حاضر</td>`;
+                html += `<td colspan="3"></td></tr>`;
+                html += `<tbody id="${groupId}" style="display:none">`;
+                studs.forEach(s => {
+                    const p = isPresent(s.id);
+                    const rec = state.attendance[s.id];
+                    const banned = !!bans[s.id]?.banned;
+                    const pc = banned ? 'b' : p ? 'p' : 'a';
+                    const pl = banned ? '🚫 محظور' : p ? '✅ حاضر' : '❌ غائب';
+                    html += `<tr>
+                <td class="tdn">${esc(s.firstName)} ${esc(s.lastName)}${rec?.manual?'<span style="font-size:0.5rem;color:var(--amber);margin-right:3px">يدوي</span>':''}</td>
+                <td>${esc(s.level)}</td><td>${esc(s.branch)}</td><td>${esc(s.section)}</td>
+                <td>${fmtBirth(s.birthdate)}</td><td style="font-family:var(--font-mono);font-size:0.6rem">${esc(s.id.slice(0,14))}…</td>
+                <td>${rec?.time||'—'}</td><td><span class="pill ${pc}">${pl}</span></td>
+                <td style="display:flex;gap:3px">
+                    <button class="togbtn" onclick="event.stopPropagation();toggleAttendance('${s.id}')">${p?'⬇️':'⬆️'}</button>
+                    ${banned?`<button class="unban-btn" onclick="event.stopPropagation();doUnban('${s.id}')">رفع</button>`:''}
+                </td></tr>`;
+                });
+                html += `</tbody>`;
+            });
+            body.innerHTML = html;
+        }
+
+        function toggleAttendance(id) { showPin('تعديل الحضور — رمز المشرف', () => doToggleAtt(id)); }
+
+        function doToggleAtt(id) {
+            const s = findById(id);
+            if (!s) return;
+            const time = new Date().toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit' });
+            if (isPresent(id)) { delete state.attendance[id];
+                toast('❌ تم إلغاء حضور ' + s.firstName, 'warn'); } else { state.attendance[id] = { present: true, time,
+                    manual: true };
+                toast('✅ ' + s.firstName + ' ' + s.lastName, 'ok');
+                sndOk(); }
+            saveState();
+            refreshStats();
+            renderAtt();
+        }
+
+        function doUnban(id) { showPin('رفع الحظر — رمز المشرف', () => { unbanStudent(id);
+                toast('تم رفع الحظر', 'ok');
+                renderAtt();
+                refreshStats(); }); }
+
+        /* =====================================================================
+           STUDENTS TABLE (PROFESSIONAL)
+        ===================================================================== */
+        function renderStudents() {
+            const q = (el('stuSearch').value || '').toLowerCase();
+            const lvl = el('stuLevel').value;
+            const br = el('stuBranch').value;
+            const bans = getBans();
+            const fgts = getFgts();
+            // Update branch filter options
+            const branches = [...new Set(students.map(s => s.branch).filter(Boolean))].sort();
+            const branchSel = el('stuBranch');
+            const curBr = branchSel.value;
+            branchSel.innerHTML = '<option value="">كل الشعب</option>' + branches.map(b =>
+                `<option value="${b}"${b===curBr?' selected':''}>${b}</option>`).join('');
+
+            const rows = students.filter(s => {
+                if (lvl && s.level !== lvl) return false;
+                if (br && s.branch !== br) return false;
+                if (q && !(s.firstName + ' ' + s.lastName).toLowerCase().includes(q) && !s.id.toLowerCase()
+                    .includes(q)) return false;
+                return true;
+            });
+            el('stuCount').textContent = rows.length + ' طالب';
+            const body = el('stuBody');
+            if (!rows.length) { body.innerHTML =
+                    '<tr><td colspan="12"><div class="es"><div class="ei">🔍</div><div class="et">لا توجد نتائج</div></div></td></tr>'; return; }
+            body.innerHTML = rows.map(s => {
+                const p = isPresent(s.id);
+                const banned = !!bans[s.id]?.banned;
+                const absN = getAbsCount(s.id);
+                const fgtN = getFgtTotal(s.id);
+                const pc = banned ? 'b' : p ? 'p' : 'a';
+                const pl = banned ? '🚫 محظور' : p ? '✅ حاضر' : '❌ غائب';
+                const regime = s.regime || 'نصف داخلي';
+                return `<tr>
+          <td style="font-family:var(--font-mono);font-size:0.6rem">${esc(s.id.slice(0,12))}…</td>
+          <td>${esc(s.lastName)}</td><td class="tdn">${esc(s.firstName)}</td>
+          <td>${esc(s.level)}</td><td>${esc(s.branch)}</td><td>${esc(s.section)}</td>
+          <td>${fmtBirth(s.birthdate)}</td><td>${esc(regime)}</td>
+          <td style="color:${p?'var(--green)':'var(--text3)'}">${p?'✓':'—'}</td>
+          <td style="color:${absN>0?'var(--red)':'var(--text3)'}">${absN||'—'}</td>
+          <td style="color:${fgtN>0?'var(--amber)':'var(--text3)'}">${fgtN||'—'}</td>
+          <td><span class="pill ${pc}">${pl}</span></td>
+        </tr>`;
+            }).join('');
+        }
+
+        function fmtBirth(b) {
+            if (!b) return '—';
+            if (typeof b === 'object' && b.year) return `${b.day}/${b.month}/${b.year}`;
+            return String(b);
+        }
+
+        /* =====================================================================
+           ALERTS
+        ===================================================================== */
+        function renderAlerts() {
+            const bans = getBans();
+            const bannedIds = Object.keys(bans).filter(id => bans[id]?.banned);
+            const highFgt = students.filter(s => getFgtTotal(s.id) >= 2 && !bans[s.id]?.banned);
+            const total = bannedIds.length;
+            const badge = el('alertCountBadge');
+            if (badge) badge.textContent = total + ' تنبيه';
+            const scroll = el('altScroll');
+            if (!bannedIds.length && !highFgt.length) { scroll.innerHTML =
+                    '<div class="es"><div class="ei">✅</div><div class="et">لا توجد تنبيهات</div></div>'; return; }
+            let html = '';
+            if (bannedIds.length) {
+                html +=
+                    `<div style="font-size:0.62rem;font-weight:700;color:var(--text3);margin-bottom:8px">🚫 المحظورون (${bannedIds.length})</div>`;
+                html += bannedIds.map(id => {
+                    const s = findById(id);
+                    const ban = bans[id];
+                    const name = s ? s.firstName + ' ' + s.lastName : id;
+                    return `<div style="background:var(--vDim);border:1px solid rgba(124,92,252,0.2);border-radius:8px;padding:10px 12px;margin-bottom:5px">
+            <div style="font-weight:800;font-size:0.72rem">${esc(name)}</div>
+            <div style="font-size:0.62rem;color:var(--text2)">${s?esc(s.level)+' · فوج '+esc(s.section):''}</div>
+            <div style="font-size:0.6rem;color:var(--violet)">${esc(ban.reason||'')} · ${esc(ban.date||'')}</div>
+            <div style="display:flex;gap:4px;margin-top:6px">
+              <button class="btn bxs bviolet" onclick="doUnban('${id}');renderAlerts()">رفع الحظر</button>
+              <button class="btn bxs" onclick="openRpt('${id}')">تقرير</button>
+            </div></div>`;
+                }).join('');
+            }
+            if (highFgt.length) {
+                html +=
+                    `<div style="font-size:0.62rem;font-weight:700;color:var(--text3);margin:10px 0 8px">⚠️ نسيان متكرر (${highFgt.length})</div>`;
+                html += highFgt.map(s => {
+                    const t = getFgtTotal(s.id);
+                    return `<div style="background:var(--aDim);border:1px solid rgba(0,184,240,0.15);border-radius:8px;padding:10px 12px;margin-bottom:5px">
+            <div style="font-weight:800;font-size:0.72rem">${esc(s.firstName)} ${esc(s.lastName)}</div>
+            <div style="font-size:0.62rem;color:var(--text2)">${esc(s.level)} · فوج ${esc(s.section)} · ${t} نسيان</div></div>`;
+                }).join('');
+            }
+            scroll.innerHTML = html;
+        }
+
+        /* =====================================================================
+           REPORT MODAL
+        ===================================================================== */
+        function buildRptContent(id) {
+            const s = findById(id);
+            if (!s) { el('rptContent').innerHTML =
+                    '<div class="es"><div class="ei">❓</div><div class="et">طالب غير موجود</div></div>'; return; }
+            const absN = getAbsCount(id);
+            const fgts = getFgts()[id] || [];
+            const ban = getBans()[id];
+            el('rptTitle').textContent = ban ? '🚫 تقرير حظر' : '📊 التقرير';
+            el('rptContent').innerHTML = `
+        <div style="background:var(--glass);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:10px">
+          <div style="font-size:0.88rem;font-weight:800">${esc(s.firstName)} ${esc(s.lastName)}</div>
+          <div style="font-size:0.66rem;color:var(--text2)">${esc(s.level)} · ${esc(s.branch)} · فوج ${esc(s.section)}</div>
+          <div style="font-size:0.62rem;color:var(--text2)">رقم: ${esc(s.id)} · الميلاد: ${fmtBirth(s.birthdate)}</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <div style="background:var(--rDim);border:1px solid rgba(255,61,88,0.15);border-radius:6px;padding:6px 10px;text-align:center"><div style="font-size:1.3rem;font-weight:800;color:var(--red)">${absN}</div><div style="font-size:0.55rem;color:var(--text2)">غياب</div></div>
+          <div style="background:var(--aDimA);border:1px solid rgba(255,176,0,0.15);border-radius:6px;padding:6px 10px;text-align:center"><div style="font-size:1.3rem;font-weight:800;color:var(--amber)">${fgts.length}</div><div style="font-size:0.55rem;color:var(--text2)">نسيان</div></div>
+          ${ban?`<div style="background:var(--vDim);border:1px solid rgba(124,92,252,0.2);border-radius:6px;padding:6px 10px;text-align:center"><div style="font-size:1.3rem;font-weight:800;color:var(--violet)">🚫</div><div style="font-size:0.55rem;color:var(--text2)">محظور</div></div>`:''}
+        </div>
+        ${ban?`<div style="background:var(--vDim);border:1px solid rgba(124,92,252,0.15);border-radius:6px;padding:7px 10px;margin-bottom:6px;font-size:0.66rem;color:var(--violet)"><strong>سبب الحظر:</strong> ${esc(ban.reason)}</div>`:''}
+        ${fgts.length?`<div style="font-size:0.6rem;font-weight:700;color:var(--text3);margin-bottom:4px">سجل النسيان:</div><div style="display:flex;gap:3px;flex-wrap:wrap">${fgts.map(f=>`<span style="padding:1px 6px;border-radius:5px;background:var(--aDimA);border:1px solid rgba(255,176,0,0.12);font-size:0.56rem;color:var(--amber)">${f.date}</span>`).join('')}</div>`:''}`;
+        }
+
+        function printRpt() {
+            if (!rptStudent) return;
+            const s = findById(rptStudent);
+            if (!s) return;
+            const absN = getAbsCount(rptStudent);
+            const fgts = getFgts()[rptStudent] || [];
+            const ban = getBans()[rptStudent];
+            const w = window.open('', '', 'width=900,height=700');
+            w.document.write(`<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Alexandria:wght@600;800&display=swap" rel="stylesheet"><style>
+        *{margin:0;padding:0;box-sizing:border-box}body{font-family:'Amiri','Traditional Arabic',serif;padding:12mm;color:#1a1a1a;font-size:10pt;background:#fff}
+        .hd{text-align:center;border-bottom:2px solid #1a3c6e;padding-bottom:8px;margin-bottom:10px}
+        .sch{font-family:'Alexandria',sans-serif;font-size:12pt;font-weight:800;color:#1a3c6e}
+        .rp{font-size:10pt;font-weight:700;color:#dc2626;margin-top:4px}
+        table{width:100%;border-collapse:collapse;font-size:9pt;margin:8px 0}
+        th{background:#1a3c6e;color:#fff;padding:5px 8px;text-align:right;border:1px solid #1a3c6e}
+        td{padding:4px 8px;border:1px solid #d4d4d4}
+        .sig{display:flex;justify-content:space-between;margin-top:20px}
+        .sigb{text-align:center;width:150px}.sigt{font-weight:700}.fl{font-size:7pt;color:#888;border-top:1px solid #ccc;padding-top:4px;margin-top:8px}
+        @page{margin:8mm;size:A4 portrait}</style></head><body>
+        <div class="hd"><div style="font-size:8pt;color:#555">الجمهورية الجزائرية الديمقراطية الشعبية · وزارة التربية الوطنية</div><div class="sch">ثانوية المجاهد محساس احمد — مرسى الحجاج</div><div class="rp">${ban?'تقرير حظر':'تقرير الطالب'} — مطعم المدرسة</div></div>
+        <div style="border:1.5px solid #1a3c6e;border-radius:6px;padding:10px 14px;margin-bottom:10px">
+          <div style="font-size:11pt;font-weight:700">${esc(s.firstName)} ${esc(s.lastName)}</div>
+          <div style="font-size:9pt;color:#555">${esc(s.level)} · ${esc(s.branch)} · فوج ${esc(s.section)}</div>
+          <div style="font-size:8pt;color:#555">رقم التعريف: ${esc(s.id)} · تاريخ الميلاد: ${fmtBirth(s.birthdate)}</div>
+        </div>
+        <p><strong>أيام الغياب:</strong> ${absN} | <strong>نسيان البطاقة:</strong> ${fgts.length} ${ban?'| <strong style="color:#dc2626">محظور:</strong> '+esc(ban.reason):''}</p>
+        ${fgts.length?`<p><strong>تواريخ النسيان:</strong> ${fgts.map(f=>f.date).join(' · ')}</p>`:''}
+        <div class="sig"><div class="sigb"><div class="sigt">مسؤول المطعم</div><div style="border-bottom:1px solid #333;margin-top:20px"></div><div style="font-size:7pt;color:#888">الاسم والتوقيع</div></div><div class="sigb"><div class="sigt">مدير الثانوية</div><div style="border-bottom:1px solid #333;margin-top:20px"></div><div style="font-size:7pt;color:#888">الاسم والتوقيع</div></div></div>
+        <div class="fl"><span>نظام التسيير المدرسي — ثانوية محساس احمد</span><span>طُبع: ${new Date().toLocaleString('ar-DZ')}</span></div>
+        <script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script></body></html>`);
+            w.document.close();
+        }
+
+        /* =====================================================================
+           HISTORY
+        ===================================================================== */
+        function buildHistContent(d) {
+            const ds = getDayObj(d);
+            const dl = new Date(d + 'T00:00:00').toLocaleDateString('ar-DZ', { weekday: 'long', year: 'numeric',
+                month: 'long', day: 'numeric' });
+            el('histTitle').textContent = '📅 ' + dl;
+            const pres = students.filter(s => isPresentOn(s.id, ds));
+            el('histContent').innerHTML = `
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+          <div style="background:var(--aDim);border:1px solid var(--borderA);border-radius:7px;padding:8px 12px;text-align:center"><div style="font-size:1.3rem;font-weight:800;color:var(--accent)">${students.length}</div><div style="font-size:0.58rem;color:var(--text2)">الإجمالي</div></div>
+          <div style="background:var(--gDim);border:1px solid rgba(0,232,152,0.16);border-radius:7px;padding:8px 12px;text-align:center"><div style="font-size:1.3rem;font-weight:800;color:var(--green)">${pres.length}</div><div style="font-size:0.58rem;color:var(--text2)">حاضر</div></div>
+        </div>
+        <div style="max-height:300px;overflow-y:auto"><table>
+          <thead><tr><th>الاسم</th><th>المستوى</th><th>الفوج</th><th>الوقت</th><th>الحالة</th></tr></thead>
+          <tbody>${students.map(s=>{const p=isPresentOn(s.id,ds);const rec=ds.attendance[s.id];return`<tr><td class="tdn">${esc(s.firstName)} ${esc(s.lastName)}</td><td>${esc(s.level)}</td><td>${esc(s.section)}</td><td>${rec?.time||'—'}</td><td><span class="pill ${p?'p':'a'}">${p?'✅ حاضر':'❌ غائب'}</span></td></tr>`;}).join('')}</tbody>
+        </table></div>`;
+        }
+
+        function printHistDay() {
+            if (!viewDate) return;
+            const ds = getDayObj(viewDate);
+            const dl = new Date(viewDate + 'T00:00:00').toLocaleDateString('ar-DZ', { weekday: 'long', year: 'numeric',
+                month: 'long', day: 'numeric' });
+            const rows = students.map(s => {
+                const p = isPresentOn(s.id, ds);
+                const rec = ds.attendance[s.id];
+                return `<tr><td>${esc(s.lastName)}</td><td>${esc(s.firstName)}</td><td>${esc(s.level)}</td><td>${esc(s.section)}</td><td>${rec?.time||'—'}</td><td style="color:${p?'#16a34a':'#dc2626'};font-weight:700">${p?'حاضر':'غائب'}</td></tr>`;
+            }).join('');
+            const w = window.open('', '', 'width=1000,height=800');
+            w.document.write(`<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Alexandria:wght@600;800&display=swap" rel="stylesheet"><style>
+        *{margin:0;padding:0}body{font-family:'Amiri',serif;padding:10mm;color:#1a1a1a;font-size:9pt;background:#fff}
+        .hd{text-align:center;border-bottom:2px solid #1a3c6e;padding-bottom:6px;margin-bottom:8px}
+        .sch{font-family:'Alexandria',sans-serif;font-size:11pt;font-weight:800;color:#1a3c6e}
+        table{width:100%;border-collapse:collapse;font-size:8pt}th{background:#1a3c6e;color:#fff;padding:4px 6px;border:1px solid #1a3c6e}td{padding:3px 6px;border:1px solid #d4d4d4}
+        @page{margin:8mm;size:A4 portrait}</style></head><body>
+        <div class="hd"><div class="sch">ثانوية المجاهد محساس احمد — مرسى الحجاج</div><div style="font-weight:700;margin-top:3px">كشف الحضور — ${dl}</div></div>
+        <table><thead><tr><th>اللقب</th><th>الاسم</th><th>المستوى</th><th>الفوج</th><th>الوقت</th><th>الحالة</th></tr></thead><tbody>${rows}</tbody></table>
+        <script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script></body></html>`);
+            w.document.close();
+        }
+
+        /* =====================================================================
+           IMPORT
+        ===================================================================== */
+        function isNSF(regime) { if (!regime || regime.trim() === '') return true; const r = regime.trim(); return r
+                .includes('نصف') && r.includes('داخلي'); }
+
+        function parseBirth(raw) {
+            if (!raw) return null;
+            const s = String(raw).trim(); if (/^\d{4}-\d{2}-\d{2}/.test(s)) { const p = s.split('-'); return { year: p[
+                        0], month: p[1], day: p[2].substring(0, 2) }; } if (/^\d{2}\/\d{2}\/\d{4}/.test(s)) { const p =
+                    s.split('/'); return { year: p[2], month: p[1], day: p[0] }; }
+            const num = parseFloat(s); if (!isNaN(num) && num > 1000 && num < 200000) { const d = new Date((num - 25569) *
+                    86400 * 1000); if (!isNaN(d.getTime())) return { year: d.getUTCFullYear().toString(), month: String(d
+                        .getUTCMonth() + 1).padStart(2, '0'), day: String(d.getUTCDate()).padStart(2, '0') }; }
+            return null;
+        }
+
+        function triggerUp() { el('excelFile').click(); }
+        el('excelFile').addEventListener('change', function() { if (this.files[0]) handleFile(this.files[0]);
+            this.value = ''; });
+
+        function handleFile(file) {
+            const tr = new FileReader();
+            tr.onload = te => {
+                const c = te.target.result;
+                const trimmed = c.trim(); if (trimmed.startsWith('<') || trimmed.startsWith('<!')) processImport(c,
+                    'html');
+                else { const r = new FileReader();
+                    r.onload = e => processImport(e.target.result, 'bin');
+                    r.readAsBinaryString(file); }
+            };
+            tr.readAsText(file, 'utf-8');
+        }
+
+        function gi(headers, names) { const hLower = headers.map(h => h.trim().toLowerCase().replace(/\s+/g, ' ')); for (
+                const n of names) { const nl = n.trim().toLowerCase().replace(/\s+/g, ' '); const i = hLower.findIndex(
+                    h => h === nl || h.includes(nl) || nl.includes(h)); if (i >= 0) return i; } return -1; }
+
+        function processImport(raw, mode) {
+            try {
+                let imported = 0,
+                    skipped = 0;
+                const ns = [];
+                if (mode === 'html') {
+                    const parser = new DOMParser(),
+                        doc = parser.parseFromString(raw, 'text/html');
+                    const allRows = Array.from(doc.querySelectorAll('tr')); if (allRows.length < 2) { toast(
+                            'لم يُعثر على بيانات كافية', 'err'); return; }
+                    const headers = Array.from(allRows[0].querySelectorAll('th,td')).map(h => h.textContent.trim());
+                    const iId = gi(headers, ['رقم التعريف', 'المعرف', 'ID']);
+                    const iLn = gi(headers, ['اللقب', 'الاسم الأخير']);
+                    const iFn = gi(headers, ['الاسم', 'الاسم الأول']);
+                    const iBd = gi(headers, ['تاريخ الازدياد', 'تاريخ الميلاد']);
+                    const iLv = gi(headers, ['السنة', 'المستوى']);
+                    const iBr = gi(headers, ['الشعبة', 'Branch']);
+                    const iSc = gi(headers, ['رقم الفوج', 'القسم', 'الفوج']);
+                    const iRg = gi(headers, ['نظام التمدرس', 'النظام']);
+                    const nc = headers.length; if (nc < 2) { toast('تعذر قراءة هيكل الجدول', 'err'); return; }
+                    for (let ri = 1; ri < allRows.length; ri++) {
+                        const cells = Array.from(allRows[ri].querySelectorAll('td,th')).map(td => td.textContent.trim()); if (
+                            cells.length === 0) continue; while (cells.length < nc) cells.push('');
+                        const c = cells.slice(0, nc);
+                        const regime = iRg >= 0 ? c[iRg] : ''; if (!isNSF(regime)) { skipped++; continue; }
+                        const id = iId >= 0 ? c[iId] : ''; if (!id) { skipped++; continue; }
+                        const fn = iFn >= 0 ? c[iFn] : '';
+                        const ln = iLn >= 0 ? c[iLn] : ''; if (!fn && !ln) { skipped++; continue; }
+                        ns.push({ id, firstName: fn, lastName: ln, birthdate: parseBirth(iBd >= 0 ? c[iBd] : ''),
+                            level: iLv >= 0 ? c[iLv] : 'غير محدد', branch: iBr >= 0 ? c[iBr] : '', section: iSc >=
+                            0 ? c[iSc] : '', regime: regime, secureToken: makeToken(id) });
+                        imported++;
+                    }
+                } else {
+                    const wb = XLSX.read(raw, { type: 'binary', cellDates: true, cellFormula: false });
+                    wb.SheetNames.forEach(name => {
+                        const sh = wb.Sheets[name];
+                        const rows = XLSX.utils.sheet_to_json(sh, { defval: '', raw: false }); if (!rows
+                            .length) return;
+                        const firstRow = rows[0];
+                        const headerKeys = Object.keys(firstRow);
+                        const iId = gi(headerKeys, ['رقم التعريف', 'المعرف', 'ID']);
+                        const iLn = gi(headerKeys, ['اللقب', 'الاسم الأخير']);
+                        const iFn = gi(headerKeys, ['الاسم', 'الاسم الأول']);
+                        const iBd = gi(headerKeys, ['تاريخ الازدياد', 'تاريخ الميلاد']);
+                        const iLv = gi(headerKeys, ['السنة', 'المستوى']);
+                        const iBr = gi(headerKeys, ['الشعبة']);
+                        const iSc = gi(headerKeys, ['رقم الفوج', 'القسم', 'الفوج']);
+                        const iRg = gi(headerKeys, ['نظام التمدرس', 'النظام']);
+                        rows.forEach(r => {
+                            const regime = iRg >= 0 ? String(r[headerKeys[iRg]] || '').trim() : ''; if (
+                                !isNSF(regime)) { skipped++; return; }
+                            const id = iId >= 0 ? String(r[headerKeys[iId]] || '').trim() : ''; if (!id) {
+                                skipped++; return; }
+                            const fn = iFn >= 0 ? String(r[headerKeys[iFn]] || '').trim() : '';
+                            const ln = iLn >= 0 ? String(r[headerKeys[iLn]] || '').trim() : ''; if (!fn && !
+                                ln) { skipped++; return; }
+                            ns.push({ id, firstName: fn, lastName: ln, birthdate: parseBirth(iBd >= 0 ?
+                                    String(r[headerKeys[iBd]] || '') : ''), level: iLv >= 0 ? String(r[
+                                        headerKeys[iLv]] || 'غير محدد').trim() : 'غير محدد',
+                                branch: iBr >= 0 ? String(r[headerKeys[iBr]] || '').trim() : '',
+                                section: iSc >= 0 ? String(r[headerKeys[iSc]] || '').trim() : '',
+                                regime: regime, secureToken: makeToken(id) });
+                            imported++;
+                        });
+                    });
+                }
+                if (!imported) { toast('لم يُعثر على بيانات نصف داخلي صالحة', 'err'); return; }
+                const existIds = new Set(students.map(s => s.id));
+                ns.forEach(n => { if (!existIds.has(n.id)) { students.push(n);
+                        existIds.add(n.id); } else { const i = students.findIndex(s => s.id === n.id); if (i >= 0)
+                            students[i] = { ...students[i], ...n }; } });
+                saveState();
+                refreshStats();
+                renderStudents();
+                toast(`✅ تم استيراد ${imported} طالب (تجاهل ${skipped})`, 'ok');
+                el('importStatus').innerHTML =
+                    `<div style="padding:10px 14px;border-radius:10px;background:var(--gDim);border:1px solid rgba(0,232,152,0.18);text-align:center"><div style="font-weight:800;color:var(--green)">✅ ${imported} طالب نصف داخلي</div><div style="font-size:0.66rem;color:var(--text2)">${skipped} صف متجاهل</div></div>`;
+                setTimeout(() => switchTab('scanner'), 1800);
+            } catch (err) { toast('خطأ: ' + err.message, 'err');
+                console.error(err); }
+        }
+
+        /* =====================================================================
+           TABS & CLOCK
+        ===================================================================== */
+        function switchTab(tab) {
+            curTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+            document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
+            if (tab === 'dashboard') updateDash();
+            if (tab === 'attendance') { populateBranchSection(); renderAtt(); }
+            if (tab === 'students') renderStudents();
+            if (tab === 'alerts') renderAlerts();
+            if (tab === 'scanner') setTimeout(() => el('scanInp').focus(), 80);
+        }
+
+        function updateClock() { const n = new Date();
+            el('clockChip').textContent = n.toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit',
+            second: '2-digit' }); }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        /* =====================================================================
+           RESET / EXPORT
+        ===================================================================== */
+        function askReset() { showPin('إعادة تعيين الحضور اليوم', () => { state = { attendance: {}, date: today() };
+                recentScans = [];
+                saveState();
+                refreshStats();
+                el('feedList').innerHTML = '';
+                el('resultZone').innerHTML = '';
+                toast('تم إعادة تعيين الحضور', 'info'); }); }
+
+        function exportDB() {
+            const dates = allDates();
+            const data = { students, dates: {}, bans: getBans(), forgot: getFgts(), reports: getRpts(),
+            exportedAt: new Date().toISOString() };
+            dates.forEach(d => { data.dates[d] = getDayObj(d); });
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `cafet_backup_${today()}.json`;
+            a.click();
+            toast('تم تصدير قاعدة البيانات', 'ok');
+        }
+
+        /* =====================================================================
+           PRINT FUNCTIONS
+        ===================================================================== */
+        function printCards() {
+            if (!students.length) { toast('لا يوجد طلاب', 'err'); return; }
+            const CPP = 35;
+            const pages = [];
+            for (let i = 0; i < students.length; i += CPP) pages.push(students.slice(i, i + CPP));
+            const html =
+                `<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;800&display=swap" rel="stylesheet"><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"><\/script><style>*{margin:0;padding:0}body{font-family:'Alexandria',sans-serif;background:#fff;padding:4mm}.page{display:grid;grid-template-columns:repeat(7,1fr);gap:2mm;page-break-after:always}.card{background:#fff;border:1px solid #1a3c6e;border-radius:3px;padding:2px 3px;text-align:center;break-inside:avoid}.sch{font-size:3.5px;color:#555;border-bottom:1px solid #eee;padding-bottom:1px;margin-bottom:1px}.nm{font-size:6px;font-weight:800;color:#1a1a1a}.inf{font-size:5px;color:#555}.bd{font-size:4.5px;color:#777}canvas{display:block;margin:0 auto}@media print{@page{margin:4mm;size:A4 portrait}}</style></head><body>${pages.map(pg=>`<div class="page">${pg.map(s=>`<div class="card"><div class="sch">ثانوية محساس احمد</div><div class="nm">${esc(s.firstName)} ${esc(s.lastName)}</div><div class="inf">${esc(s.level)} · فوج ${esc(s.section)}</div><div class="bd">م: ${fmtBirth(s.birthdate)}</div><canvas id="bc_${s.id}"></canvas></div>`).join('')}</div>`).join('')}<script>window.onload=function(){${students.map(s=>`try{JsBarcode("#bc_${s.id}","${s.secureToken}",{format:"CODE128",width:1,height:20,displayValue:false,margin:1});}catch(e){}`).join('\n')}setTimeout(()=>window.print(),600);};<\/script></body></html>`;
+            const w = window.open('', '', 'width=1000,height=800');
+            w.document.write(html);
+            w.document.close();
+        }
+
+        function printFullReport() {
+            if (!students.length) { toast('لا توجد بيانات', 'err'); return; }
+            const pres = students.filter(s => isPresent(s.id));
+            const abs = students.filter(s => !isPresent(s.id));
+            const pct = students.length ? Math.round(pres.length / students.length * 100) : 0;
+            const dl = new Date().toLocaleDateString('ar-DZ', { weekday: 'long', year: 'numeric', month: 'long',
+            day: 'numeric' });
+            const rows = students.map(s => { const p = isPresent(s.id); const rec = state.attendance[s.id]; return `<tr style="background:${p?'#f0fdf4':'#fff7f7'}"><td>${esc(s.lastName)}</td><td>${esc(s.firstName)}</td><td>${fmtBirth(s.birthdate)}</td><td>${esc(s.level)}</td><td>${esc(s.branch)}</td><td>${esc(s.section)}</td><td>${rec?.time||'—'}</td><td style="color:${p?'#16a34a':'#dc2626'};font-weight:700">${p?'حاضر':'غائب'}</td></tr>`; })
+                .join('');
+            const w = window.open('', '', 'width=1100,height=800');
+            w.document.write(`<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Alexandria:wght@600;800&display=swap" rel="stylesheet"><style>
+        *{margin:0;padding:0}body{font-family:'Amiri',serif;padding:10mm;color:#1a1a1a;font-size:9pt;background:#fff}
+        .hd{text-align:center;border-bottom:2px solid #1a3c6e;padding-bottom:6px;margin-bottom:8px}
+        .sch{font-family:'Alexandria',sans-serif;font-size:11pt;font-weight:800;color:#1a3c6e}
+        .rp{font-weight:700;color:#1a3c6e;margin-top:3px}.sum{display:flex;gap:8px;justify-content:center;margin:8px 0}
+        .sb{border:1.5px solid #d4d4d4;border-radius:5px;padding:5px 10px;text-align:center;min-width:70px}
+        .sn{font-size:1.2rem;font-weight:800}.sl{font-size:6pt;color:#666}
+        table{width:100%;border-collapse:collapse;font-size:7.5pt}th{background:#1a3c6e;color:#fff;padding:4px 6px;border:1px solid #1a3c6e}td{padding:3px 6px;border:1px solid #d4d4d4}
+        .sig{display:flex;justify-content:space-between;margin-top:14px}.sigb{text-align:center;width:150px}.sigt{font-weight:700;font-size:9pt}.fl{font-size:6.5pt;color:#888;border-top:1px solid #ccc;padding-top:4px;margin-top:6px}
+        @page{margin:8mm;size:A4 portrait}</style></head><body>
+        <div class="hd"><div style="font-size:7pt;color:#555">الجمهورية الجزائرية الديمقراطية الشعبية · وزارة التربية الوطنية</div><div class="sch">ثانوية المجاهد محساس احمد — مرسى الحجاج</div><div class="rp">كشف الحضور — ${dl}</div></div>
+        <div class="sum"><div class="sb"><div class="sn">${students.length}</div><div class="sl">الإجمالي</div></div><div class="sb"><div class="sn" style="color:#16a34a">${pres.length}</div><div class="sl">حاضر</div></div><div class="sb"><div class="sn" style="color:#dc2626">${abs.length}</div><div class="sl">غائب</div></div><div class="sb"><div class="sn" style="color:#16a34a">${pct}%</div><div class="sl">نسبة الحضور</div></div></div>
+        <table><thead><tr><th>اللقب</th><th>الاسم</th><th>تاريخ الميلاد</th><th>المستوى</th><th>الشعبة</th><th>الفوج</th><th>الوقت</th><th>الحالة</th></tr></thead><tbody>${rows}</tbody></table>
+        <div class="sig"><div class="sigb"><div class="sigt">مسؤول المطعم</div><div style="border-bottom:1px solid #333;margin-top:20px"></div><div style="font-size:6pt;color:#888">الاسم والتوقيع والختم</div></div><div class="sigb"><div class="sigt">مدير الثانوية</div><div style="border-bottom:1px solid #333;margin-top:20px"></div><div style="font-size:6pt;color:#888">الاسم والتوقيع والختم</div></div></div>
+        <div class="fl"><span>نظام التسيير المدرسي — ثانوية محساس احمد</span><span>طُبع: ${new Date().toLocaleString('ar-DZ')}</span></div>
+        <script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script></body></html>`);
+            w.document.close();
+        }
+
+        function printAbsStats() {
+            if (!students.length) { toast('لا توجد بيانات', 'err'); return; }
+            const pres = students.filter(s => isPresent(s.id));
+            const abs = students.filter(s => !isPresent(s.id));
+            const total = students.length;
+            const absPct = total ? Math.round(abs.length / total * 100) : 0;
+            const dl = new Date().toLocaleDateString('ar-DZ', { weekday: 'long', year: 'numeric', month: 'long',
+            day: 'numeric' });
+            const cg = {};
+            students.forEach(s => { const k =
+                    `${s.level||'?'} — ${s.branch||''} — فوج ${s.section||'?'}`; if (!cg[k]) cg[k] = { total: 0,
+                    present: 0, absent: 0 };
+                cg[k].total++; if (isPresent(s.id)) cg[k].present++;
+                else cg[k].absent++; });
+            const statsRows = Object.entries(cg).sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => { const cp = v
+                    .total ? Math.round(v.present / v.total * 100) : 0; return `<tr><td>${esc(k)}</td><td style="text-align:center">${v.total}</td><td style="text-align:center;color:#16a34a">${v.present}</td><td style="text-align:center;color:#dc2626">${v.absent}</td><td style="text-align:center;color:#16a34a">${cp}%</td></tr>`; })
+                .join('');
+            const ag = {};
+            abs.forEach(s => { const k = `${s.level||'?'} — فوج ${s.section||'?'}`; if (!ag[k]) ag[k] = [];
+                ag[k].push(s); });
+            let absSecs = '';
+            Object.entries(ag).sort().forEach(([sec, studs]) => { const abRows = studs.map((s, i) =>
+                    `<tr><td style="text-align:center">${i+1}</td><td>${esc(s.lastName)}</td><td>${esc(s.firstName)}</td><td>${fmtBirth(s.birthdate)}</td></tr>`
+                    ).join('');
+                absSecs +=
+                    `<div style="page-break-inside:avoid;margin-bottom:8px"><div style="background:#fee2e2;color:#dc2626;padding:4px 8px;border-radius:4px;font-weight:700;font-size:8pt;margin-bottom:4px">${esc(sec)} — ${studs.length} غائب</div><table><thead><tr><th>#</th><th>اللقب</th><th>الاسم</th><th>الميلاد</th></tr></thead><tbody>${abRows}</tbody></table></div>`; });
+            const w = window.open('', '', 'width=1100,height=900');
+            w.document.write(`<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Alexandria:wght@600;800&display=swap" rel="stylesheet"><style>
+        *{margin:0;padding:0}body{font-family:'Amiri',serif;padding:9mm;color:#1a1a1a;font-size:9pt;background:#fff}
+        .hd{text-align:center;border-bottom:2px solid #1a3c6e;padding-bottom:6px;margin-bottom:8px}
+        .sch{font-family:'Alexandria',sans-serif;font-size:11pt;font-weight:800;color:#1a3c6e}
+        .sum{display:flex;gap:6px;justify-content:center;margin:8px 0;flex-wrap:wrap}
+        .sb{border:1.5px solid #d4d4d4;border-radius:5px;padding:5px 10px;text-align:center;min-width:65px}
+        .sn{font-size:1.1rem;font-weight:800}.sl{font-size:6pt;color:#666}
+        table{width:100%;border-collapse:collapse;font-size:7.5pt;margin-bottom:6px}
+        th{background:#1a3c6e;color:#fff;padding:4px 6px;border:1px solid #1a3c6e;text-align:center}
+        td{padding:3px 6px;border:1px solid #d4d4d4}
+        .sig{display:flex;justify-content:space-between;margin-top:14px}.sigb{text-align:center;width:150px}.sigt{font-weight:700;font-size:9pt}
+        .fl{font-size:6.5pt;color:#888;border-top:1px solid #ccc;padding-top:4px;margin-top:6px}
+        .pb{page-break-before:always}
+        @page{margin:8mm;size:A4 portrait}</style></head><body>
+        <div class="hd"><div style="font-size:7pt;color:#555">الجمهورية الجزائرية الديمقراطية الشعبية · وزارة التربية الوطنية</div><div class="sch">ثانوية المجاهد محساس احمد — مرسى الحجاج</div><div style="font-weight:700;color:#dc2626;margin-top:3px">تقرير الغياب — ${dl}</div></div>
+        <div class="sum"><div class="sb"><div class="sn">${total}</div><div class="sl">الإجمالي</div></div><div class="sb"><div class="sn" style="color:#16a34a">${pres.length}</div><div class="sl">حاضر</div></div><div class="sb"><div class="sn" style="color:#dc2626">${abs.length}</div><div class="sl">غائب</div></div><div class="sb"><div class="sn" style="color:#dc2626">${absPct}%</div><div class="sl">نسبة الغياب</div></div></div>
+        <div style="font-size:9pt;font-weight:700;color:#1a3c6e;border-bottom:1px solid #1a3c6e;padding-bottom:3px;margin:10px 0 6px">📊 إحصائيات الأقسام</div>
+        <table><thead><tr><th>القسم</th><th>الإجمالي</th><th>حاضر</th><th>غائب</th><th>نسبة الحضور</th></tr></thead><tbody>${statsRows}</tbody></table>
+        <div class="pb"></div>
+        <div class="hd"><div class="sch">ثانوية المجاهد محساس احمد</div><div style="font-weight:700;color:#dc2626;margin-top:3px">قائمة الغائبين</div></div>
+        ${abs.length?absSecs:'<div style="text-align:center;padding:20px;color:#16a34a;font-size:11pt;font-weight:700">✅ لا يوجد غياب اليوم</div>'}
+        <div class="sig"><div class="sigb"><div class="sigt">مسؤول المطعم</div><div style="border-bottom:1px solid #333;margin-top:20px"></div><div style="font-size:6pt;color:#888">الاسم والتوقيع والختم</div></div><div class="sigb"><div class="sigt">مدير الثانوية</div><div style="border-bottom:1px solid #333;margin-top:20px"></div><div style="font-size:6pt;color:#888">الاسم والتوقيع والختم</div></div></div>
+        <div class="fl"><span>نظام التسيير المدرسي — ثانوية محساس احمد</span><span>طُبع: ${new Date().toLocaleString('ar-DZ')}</span></div>
+        <script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script></body></html>`);
+            w.document.close();
+        }
+
+        function printAlertsReport() {
+            const bans = getBans();
+            const bannedIds = Object.keys(bans).filter(id => bans[id]?.banned);
+            const dl = new Date().toLocaleDateString('ar-DZ', { weekday: 'long', year: 'numeric', month: 'long',
+            day: 'numeric' });
+            const banRows = bannedIds.map(id => { const s = findById(id); const ban = bans[id]; return s ?
+                    `<tr><td>${esc(s.lastName)}</td><td>${esc(s.firstName)}</td><td>${esc(s.level)}</td><td>${esc(s.section)}</td><td>${esc(ban.reason)}</td><td>${esc(ban.date)}</td></tr>` :
+                    ''; }).join('');
+            const w = window.open('', '', 'width=1000,height=800');
+            w.document.write(`<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Alexandria:wght@600;800&display=swap" rel="stylesheet"><style>
+        *{margin:0;padding:0}body{font-family:'Amiri',serif;padding:10mm;color:#1a1a1a;font-size:9pt;background:#fff}
+        .hd{text-align:center;border-bottom:2px solid #dc2626;padding-bottom:6px;margin-bottom:8px}
+        .sch{font-family:'Alexandria',sans-serif;font-size:11pt;font-weight:800;color:#1a3c6e}
+        table{width:100%;border-collapse:collapse;font-size:8pt}th{background:#1a3c6e;color:#fff;padding:4px 6px;border:1px solid #1a3c6e}td{padding:3px 6px;border:1px solid #d4d4d4}
+        @page{margin:8mm;size:A4 portrait}</style></head><body>
+        <div class="hd"><div style="font-size:7pt;color:#555">الجمهورية الجزائرية الديمقراطية الشعبية · وزارة التربية الوطنية</div><div class="sch">ثانوية المجاهد محساس احمد — مرسى الحجاج</div><div style="font-weight:700;color:#dc2626;margin-top:3px">تقرير التنبيهات — ${dl}</div></div>
+        <p style="margin-bottom:8px"><strong>عدد المحظورين:</strong> ${bannedIds.length}</p>
+        ${bannedIds.length?`<table><thead><tr><th>اللقب</th><th>الاسم</th><th>المستوى</th><th>الفوج</th><th>سبب الحظر</th><th>تاريخ الحظر</th></tr></thead><tbody>${banRows}</tbody></table>`:'<p>لا يوجد طلاب محظورون حالياً.</p>'}
+        <script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script></body></html>`);
+            w.document.close();
+        }
+
+        /* =====================================================================
+           TOAST
+        ===================================================================== */
+        function toast(msg, type = 'info', dur = 3200) {
+            const con = el('toastCon');
+            const t = document.createElement('div');
+            const cls = { ok: 'tok', err: 'terr', info: 'tinfo', warn: 'twarn', ban: 'tban' } [type] || 'tinfo';
+            t.className = `toast ${cls}`;
+            t.textContent = msg;
+            con.appendChild(t);
+            setTimeout(() => { t.style.opacity = '0';
+                t.style.transition = 'opacity 0.3s';
+                setTimeout(() => t.remove(), 300); }, dur);
+        }
+
+        /* =====================================================================
+           KEYBOARD
+        ===================================================================== */
+        document.addEventListener('keydown', e => {
+            if (e.key === 'F11') { e.preventDefault();
+                document.documentElement.requestFullscreen?.(); }
+            if (e.altKey && e.key === 'F4') e.preventDefault();
+            if (e.key === 'F5') e.preventDefault();
+            if (el('winPin').classList.contains('show')) { if (e.key >= '0' && e.key <= '9') { e.preventDefault();
+                    pk(e.key); } if (e.key === 'Backspace') { e.preventDefault();
+                    pk('del'); } if (e.key === 'Enter') { e.preventDefault();
+                    pk('ok'); } }
+        });
+        document.addEventListener('click', e => { if (curTab === 'scanner' && !e.target.closest(
+                'button,input,.overlay,#winPin')) { el('scanInp').focus(); } });
+
+        /* =====================================================================
+           DRAG-DROP
+        ===================================================================== */
+        const uz = el('uzzone');
+        uz.addEventListener('dragover', e => { e.preventDefault();
+            uz.classList.add('dov'); });
+        uz.addEventListener('dragleave', () => uz.classList.remove('dov'));
+        uz.addEventListener('drop', e => { e.preventDefault();
+            uz.classList.remove('dov'); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+
+        /* =====================================================================
+           INIT
+        ===================================================================== */
+        loadData();
+        if (!students.length) switchTab('import');
+        else { refreshStats();
+            renderFeed(); }
+        updateAlertBadge();
+        setTimeout(() => { el('scanInp').focus();
+            document.documentElement.requestFullscreen?.(); }, 500);
+
+        /* =====================================================================
+           THEME SYSTEM
+        ===================================================================== */
+        const THEME_KEY = 'cafetv8_theme';
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            const btn = document.getElementById('themeBtn');
+            if (btn) btn.textContent = theme === 'sunlight' ? '🌙' : '☀️';
+            localStorage.setItem(THEME_KEY, theme);
+        }
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme') || 'dark';
+            applyTheme(current === 'dark' ? 'sunlight' : 'dark');
+            toast(document.documentElement.getAttribute('data-theme') === 'sunlight' ? '☀️ مظهر النهار' : '🌙 المظهر الليلي', 'info', 1800);
+        }
+        // Init theme from storage
+        (function() {
+            const saved = localStorage.getItem(THEME_KEY) || 'dark';
+            applyTheme(saved);
+        })();
+
+        console.log('🚀 نظام التسيير المدرسي | ثانوية محساس احمد | الإصدار 8.0');
+        console.log('🎯 تجميع الحضور حسب المستوى > الشعبة > الفوج مع فلاتر متقدمة');
+        console.log('🔐 رمز المشرف: 2026');
+    </script>
+</body>
+</html>
